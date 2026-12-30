@@ -1,0 +1,24 @@
+.tools/
+flight/.godot/
+output/
+*.keystore
+*.log
+
+# Local recordings and the offline board contain third-party material.
+/references/
+/reference-board/
+/scripts/board.mjs
+/scripts/board.html
+*.[mM][pP]4
+*.mov
+*.avi
+*.webm
+*.mkv
+*.m4v
+
+# Signing and personal configuration
+*.jks
+*.p12
+.env
+.env.*
+/flight/export_credentials.cfg
