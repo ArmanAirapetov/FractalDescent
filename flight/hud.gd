@@ -175,6 +175,33 @@ func style_switch(y):
 		label(game.dive.STYLES[i], rect.get_center().x, y + 28, px, MINT if chosen else WHITE, 1)
 
 
+func quality_switch(y):
+	var unit = (w - 20.) / 3.
+	label("Graphics quality", left + 10. + unit * .5, y + 28, mini(13, int(unit / 8.)), GREY, 1)
+	for i in 2:
+		var rect = Rect2(left + 10 + unit * (i + 1), y, unit, 46)
+		buttons[["performance", "ultra"][i]] = rect
+		var chosen = int(game.dive.ultra) == i
+		if chosen:
+			box(rect.grow(-1), Color("194341"), MINT, 13)
+		var px = mini(15, int(unit / 6.9))
+		label(["Performance", "Ultra"][i], rect.get_center().x, y + 28, px, MINT if chosen else WHITE, 1)
+
+
+func speed_meter():
+	var speed = game.cruise_speed
+	box(Rect2(cx - 89, 89, 178, 62), Color("04121cdb"), Color("c2fff643"), 19)
+	label("HOVER" if speed <= 0. else "%.2f×" % speed, cx, 117, 19, MINT, 1)
+	var start = Vector2(cx - 68, 133)
+	line(start, start + Vector2(136, 0), Color("395564"), 3.)
+	for i in 5:
+		var x = start.x + 34. * i
+		line(Vector2(x, 129), Vector2(x, 137), GREY, 1.)
+	var tip = start + Vector2(speed * 34., 0.)
+	line(start, tip, MINT, 3.)
+	draw_circle(tip, 5., WHITE, true, -1, true)
+
+
 func compare():
 	if not game.compare_controls:
 		return
@@ -201,13 +228,14 @@ func home():
 	)
 	label("F R A C T A L", cx, 157, 30, MINT, 1)
 	label("DESCENT", cx, 224, mini(73, int(w / 4.57)), WHITE, 1)
-	box(Rect2(left, 540, w, 210), Color("071923ef"), Color("b4e9dc38"), 20)
-	pick("world", "W O R L D", game.MAPS[game.map_id], 544)
-	pick("hero", "F L Y E R", game.HEROES[game.hero_id], 604)
-	for y in [603, 663]:
+	box(Rect2(left, 490, w, 260), Color("071923ef"), Color("b4e9dc38"), 20)
+	pick("world", "W O R L D", game.MAPS[game.map_id], 494)
+	pick("hero", "F L Y E R", game.HEROES[game.hero_id], 554)
+	for y in [553, 613, 692]:
 		line(Vector2(left + 44, y), Vector2(left + w - 44, y), Color("bde7ef2c"), 1)
-	label("Visual style", cx, 684, 13, GREY, 1)
-	style_switch(693)
+	label("Visual style", cx, 634, 13, GREY, 1)
+	style_switch(640)
+	quality_switch(697)
 	cta("start", "Free flight", 763)
 	buttons["expedition"] = Rect2(left, 831, w, 53)
 	label("Landmark expedition", cx, 862, 16, WHITE, 1, false)
@@ -215,6 +243,8 @@ func home():
 
 func flight():
 	if game.diving:
+		if game.changing_speed or game.speed_timer > 0.:
+			speed_meter()
 		if game.hidden_hud < 4.:
 			icon_button("pause", left + w - 19, 60)
 		else:
@@ -292,6 +322,7 @@ func _draw():
 		)
 		cta("resume", "Resume flight", 348)
 		if game.diving:
+			quality_switch(278)
 			cta("compare", "Compare styles", 430, false)
 		cta("journal", "Discovery journal", 512 if game.diving else 430, false)
 		cta("guide", "How to fly", 594 if game.diving else 512, false)
@@ -304,12 +335,13 @@ func _draw():
 			["Drag to turn", "Start anywhere. Lift to drift."],
 			["Hold to brake", "Keep holding as you steer slowly."],
 			["Tap to flip", "Dive faster for a moment."],
-			["Free flight", "Glide into smaller and smaller folds."],
+			["Two fingers up or down", "Change speed from hover to 4×."],
+			["Wheel or + / −", "0 to hover. R to return to 1×."],
 			["Landmark expedition", "Approach a bloom to save its location."],
 			["Fly through its center", "Awaken it to open a hidden route."]
 		]
 		for i in notes.size():
-			var y = 224 + i * 93
+			var y = 211 + i * 82
 			label("0" + str(i + 1), left, y, 14, MINT)
 			label(notes[i][0], left + 37, y, 20)
 			label(notes[i][1], left + 37, y + 28, 15, GREY, 0, false)

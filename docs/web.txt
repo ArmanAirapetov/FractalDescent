@@ -3,51 +3,66 @@ BUILD file
 log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
 log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
-log VISUAL Iridescence
-log FLIGHT seed=1905874353 style=0 suit=0
-log PERF t=2.4 fps=60.0 p95=18.0 max=20.0 scale=0.54 visual=Iridescence zoom=0 objects=1463.0 memMB=0
-log PERF t=5.4 fps=61.0 p95=19.0 max=38.0 scale=0.54 visual=Iridescence zoom=2 objects=1463.0 memMB=0
+log FLIGHT seed=209310135 style=0 suit=0
+log PERF t=3.0 fps=57.0 p95=22.0 max=38.0 scale=0.45346191199229 visual=Lumina profile=Performance cruise=4.0 zoom=1 objects=1477.0 memMB=0
+CHECK cruise=4.0
+log PERF t=6.0 fps=55.0 p95=29.0 max=41.0 scale=0.45346191199229 visual=Lumina profile=Performance cruise=0.0 zoom=1 objects=1478.0 memMB=0
+CHECK cruise=0.0
+log PERF t=9.0 fps=60.0 p95=18.0 max=21.0 scale=0.45346191199229 visual=Lumina profile=Performance cruise=1.25 zoom=1 objects=1479.0 memMB=0
+CHECK cruise=1.25
+log PERF t=12.0 fps=60.0 p95=18.0 max=21.0 scale=0.45346191199229 visual=Lumina profile=Performance cruise=0.0 zoom=1 objects=1479.0 memMB=0
+CHECK cruise=0.0
 log VISUAL Monolith
-log PERF t=9.8 fps=60.0 p95=18.0 max=23.0 scale=0.54 visual=Monolith zoom=3 objects=1463.0 memMB=0
-log PERF t=12.8 fps=61.0 p95=19.0 max=23.0 scale=0.54 visual=Monolith zoom=3 objects=1463.0 memMB=0
+log QUALITY Ultra
+CHECK QUALITY Ultra
 log VISUAL Lumina
 log VISUAL Iridescence
 log VISUAL Monolith
 log VISUAL Lumina
 CHECK comparison A/B/C/A returns identical PNG
-log PERF t=15.5 fps=60.0 p95=18.0 max=30.0 scale=0.54 visual=Lumina zoom=5 objects=1486.0 memMB=0
-log PERF t=18.5 fps=59.0 p95=19.0 max=22.0 scale=0.54 visual=Lumina zoom=7 objects=1486.0 memMB=0
-log PERF t=21.5 fps=56.0 p95=22.0 max=89.0 scale=0.33850160019316 visual=Lumina zoom=8 objects=1460.0 memMB=0
-log PERF t=24.5 fps=60.0 p95=20.0 max=30.0 scale=0.33850160019316 visual=Lumina zoom=8 objects=1460.0 memMB=0
+log PERF t=14.8 fps=30.0 p95=35.0 max=37.0 scale=0.63279767732894 visual=Lumina profile=Ultra cruise=1.0 zoom=1 objects=1499.0 memMB=0
+CHECK profile=Ultra cruise=1.0
+log PERF t=17.9 fps=30.0 p95=38.0 max=52.0 scale=0.39264063297966 visual=Lumina profile=Ultra cruise=1.0 zoom=0 objects=1471.0 memMB=0
 log VISUAL Monolith
-log PERF t=27.6 fps=60.0 p95=18.0 max=20.0 scale=0.33850160019316 visual=Monolith zoom=8 objects=1460.0 memMB=0
+log PERF t=23.1 fps=30.0 p95=40.0 max=45.0 scale=0.39264063297966 visual=Monolith profile=Ultra cruise=1.0 zoom=2 objects=1471.0 memMB=0
 log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
 log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+log FLIGHT seed=1751398062 style=0 suit=0
+log PERF t=3.0 fps=30.0 p95=36.0 max=40.0 scale=0.63279767732894 visual=Monolith profile=Ultra cruise=1.0 zoom=0 objects=1469.0 memMB=0
+CHECK visual=Monolith profile=Ultra cruise=1.0
 CHECK reloaded
 BUILD http
 log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
 log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
-log VISUAL Iridescence
-log FLIGHT seed=552840023 style=0 suit=0
-log PERF t=2.4 fps=60.0 p95=21.0 max=51.0 scale=0.54 visual=Iridescence zoom=0 objects=1463.0 memMB=0
-log PERF t=5.4 fps=60.0 p95=19.0 max=23.0 scale=0.54 visual=Iridescence zoom=2 objects=1463.0 memMB=0
+log FLIGHT seed=1371552784 style=0 suit=0
+log PERF t=3.0 fps=60.0 p95=26.0 max=39.0 scale=0.45346191199229 visual=Lumina profile=Performance cruise=4.0 zoom=0 objects=1477.0 memMB=0
+CHECK cruise=4.0
+log PERF t=6.0 fps=60.0 p95=21.0 max=38.0 scale=0.45346191199229 visual=Lumina profile=Performance cruise=0.0 zoom=0 objects=1478.0 memMB=0
+CHECK cruise=0.0
+log PERF t=9.0 fps=60.0 p95=18.0 max=24.0 scale=0.45346191199229 visual=Lumina profile=Performance cruise=1.25 zoom=1 objects=1479.0 memMB=0
+CHECK cruise=1.25
+log PERF t=12.0 fps=55.0 p95=25.0 max=33.0 scale=0.45346191199229 visual=Lumina profile=Performance cruise=0.0 zoom=1 objects=1479.0 memMB=0
+CHECK cruise=0.0
 log VISUAL Monolith
-log PERF t=9.8 fps=60.0 p95=18.0 max=22.0 scale=0.54 visual=Monolith zoom=1 objects=1463.0 memMB=0
-log PERF t=12.8 fps=60.0 p95=19.0 max=22.0 scale=0.54 visual=Monolith zoom=1 objects=1463.0 memMB=0
+log QUALITY Ultra
+CHECK QUALITY Ultra
 log VISUAL Lumina
 log VISUAL Iridescence
 log VISUAL Monolith
 log VISUAL Lumina
 CHECK comparison A/B/C/A returns identical PNG
-log PERF t=15.6 fps=60.0 p95=18.0 max=23.0 scale=0.54 visual=Lumina zoom=2 objects=1486.0 memMB=0
-log PERF t=18.6 fps=59.0 p95=20.0 max=31.0 scale=0.54 visual=Lumina zoom=2 objects=1486.0 memMB=0
-log PERF t=21.6 fps=59.0 p95=22.0 max=92.0 scale=0.33850160019316 visual=Lumina zoom=3 objects=1460.0 memMB=0
+log PERF t=14.9 fps=30.0 p95=37.0 max=50.0 scale=0.63279767732894 visual=Lumina profile=Ultra cruise=1.0 zoom=1 objects=1499.0 memMB=0
+CHECK profile=Ultra cruise=1.0
+log PERF t=18.2 fps=30.0 p95=44.0 max=54.0 scale=0.39264063297966 visual=Lumina profile=Ultra cruise=1.0 zoom=0 objects=1471.0 memMB=0
 log VISUAL Monolith
-log PERF t=27.4 fps=60.0 p95=18.0 max=23.0 scale=0.33850160019316 visual=Monolith zoom=4 objects=1460.0 memMB=0
+log PERF t=23.4 fps=30.0 p95=37.0 max=42.0 scale=0.39264063297966 visual=Monolith profile=Ultra cruise=1.0 zoom=2 objects=1471.0 memMB=0
 log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
 log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+log FLIGHT seed=1411431172 style=0 suit=0
+log PERF t=3.0 fps=30.0 p95=37.0 max=55.0 scale=0.63279767732894 visual=Monolith profile=Ultra cruise=1.0 zoom=0 objects=1469.0 memMB=0
+CHECK visual=Monolith profile=Ultra cruise=1.0
 CHECK reloaded
 BROWSER_ERRORS 0

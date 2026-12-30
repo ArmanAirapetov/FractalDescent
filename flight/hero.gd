@@ -339,25 +339,26 @@ func build(which: int):
 			leg(side)
 
 
-func pose(t: float, steer: Vector2, brake: float, flip: float):
+func pose(t: float, steer: Vector2, brake: float, flip: float, speed: float = 1.):
+	var sweep = clampf((speed - 1.) / 3., -.32, 1.)
 	var tuck = pow(sin(PI * clampf(flip, 0., 1.)), 2.)
 	var beat = sin(t * 2.15)
 	var s = steer.x
 	rotation.z = -s * .61
 	body.rotation.x = (
-		.59 + steer.y * .18 + brake * .43 + .035 * beat + TAU * smoothstep(.03, .97, flip)
+		.59 + steer.y * .18 + brake * .43 - .14 * sweep + .035 * beat + TAU * smoothstep(.03, .97, flip)
 	)
 	body.rotation.y = -s * .28
 	if suit == 2:
 		material.set_shader_parameter("wave", t)
 		material.set_shader_parameter("flex", s * .19)
-		material.set_shader_parameter("fold", tuck)
+		material.set_shader_parameter("fold", maxf(tuck, .35 * sweep))
 		return
 	for i in 2:
 		var side = 2. * i - 1.
 		var lean = side * s
 		shoulders[i].rotation.z = side * (.025 * beat + .20 * brake - .33 * tuck - .14 * lean)
-		shoulders[i].rotation.y = -side * (.92 * tuck + .06 - .088 * brake)
+		shoulders[i].rotation.y = -side * (.92 * tuck + .28 * sweep + .06 - .088 * brake)
 		forearms[i].rotation.y = -side * (.08 + .225 * brake + .35 * tuck + .11 * lean)
 		forearms[i].rotation.z = side * (.032 * sin(t * 2.15 - .54) + .27 * brake - .16 * tuck)
 		hips[i].rotation.y = side * (.12 + brake * .17 + .065 * lean)

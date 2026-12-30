@@ -1,7 +1,7 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 VISUAL Monolith
-FLIGHT seed=383432622 style=0 suit=0
+FLIGHT seed=1039108541 style=0 suit=0
 VISUAL Lumina
 BRAKE
 FLIP
@@ -11,25 +11,35 @@ VISUAL Iridescence
 VISUAL Monolith
 VISUAL Iridescence
 All three materials preserve the frozen scene and pilot pose
+QUALITY Ultra
+QUALITY Performance
+QUALITY Ultra
+Speed gesture, handoff, hover, look, HUD, keyboard, wheel and paused quality OK
+FLIGHT seed=3157832 style=0 suit=0
+QUALITY Performance
+FLIGHT seed=3157832 style=0 suit=0
+FLIGHT seed=3157832 style=0 suit=0
+QUALITY Ultra
+Identical launch, hover and 4x descent at 30, 60, 120 Hz, depth 6
 Identical trajectory across styles at 30, 60 and 120 Hz in world 0
-Flight 0/0 simulated seconds 600 max magnification exponent 113 range 0.061–0.624
-Flight 0/1 simulated seconds 120 max magnification exponent 37 range 0.061–0.646
-Flight 0/2 simulated seconds 120 max magnification exponent 8 range 0.061–0.764
-FLIGHT seed=610513530 style=1 suit=1
-AWAKEN Fire Lily
-ENTER layer=1 world=0 gate=3 time=5.1
+Flight 0/0 simulated seconds 600 max magnification exponent 179 range 0.061–0.204
+Flight 0/1 simulated seconds 120 max magnification exponent 33 range 0.061–0.321
+Flight 0/2 simulated seconds 120 max magnification exponent 13 range 0.061–0.382
+FLIGHT seed=279865112 style=1 suit=1
+AWAKEN Coral Heart
+ENTER layer=1 world=2 gate=3 time=5.1
 Identical trajectory across styles at 30, 60 and 120 Hz in world 1
-Flight 1/0 simulated seconds 600 max magnification exponent 116 range 0.061–0.777
-Flight 1/1 simulated seconds 120 max magnification exponent 16 range 0.061–0.799
-Flight 1/2 simulated seconds 120 max magnification exponent 14 range 0.061–0.929
-FLIGHT seed=1665373756 style=2 suit=2
-AWAKEN Infinite Key
-ENTER layer=1 world=1 gate=3 time=5.7
+Flight 1/0 simulated seconds 600 max magnification exponent 127 range 0.061–0.204
+Flight 1/1 simulated seconds 120 max magnification exponent 14 range 0.061–0.356
+Flight 1/2 simulated seconds 120 max magnification exponent 8 range 0.061–0.406
+FLIGHT seed=471382003 style=2 suit=2
+AWAKEN Prism Eye
+ENTER layer=1 world=0 gate=3 time=5.7
 Identical trajectory across styles at 30, 60 and 120 Hz in world 2
-Flight 2/0 simulated seconds 600 max magnification exponent 146 range 0.061–0.271
-Flight 2/1 simulated seconds 120 max magnification exponent 39 range 0.061–0.283
-Flight 2/2 simulated seconds 120 max magnification exponent 8 range 0.061–0.32
-FLIGHT seed=1282545014 style=0 suit=0
-AWAKEN Crown of Glass
+Flight 2/0 simulated seconds 600 max magnification exponent 159 range 0.061–0.215
+Flight 2/1 simulated seconds 120 max magnification exponent 51 range 0.061–0.28
+Flight 2/2 simulated seconds 120 max magnification exponent 23 range 0.061–0.352
+FLIGHT seed=190703688 style=0 suit=0
+AWAKEN Sunwell
 ENTER layer=1 world=2 gate=3 time=5.4
 RESULT errors=0

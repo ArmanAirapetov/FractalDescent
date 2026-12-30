@@ -12,6 +12,14 @@ uniform float phase;
 uniform float width;
 uniform vec3 outer;
 uniform vec3 grand;
+uniform vec3 great;
+uniform vec3 fourth;
+uniform vec3 fifth;
+uniform vec3 sixth;
+uniform vec3 far_skip;
+uniform vec3 skip_radius;
+uniform int motif;
+uniform bool ultra;
 uniform int depth;
 uniform vec4 plane;
 uniform vec4 support;
@@ -32,34 +40,71 @@ void vertex() {
  POSITION=vec4(VERTEX.xy,-.99999,1.);
 }
 
-float cut(vec3 p){
+// Periodic signed clearance, positive inside passages. Keep in sync with
+// Dive.carved(). All primitives are at most one cell radius wide.
+float cut(vec3 p, int variant){
  vec3 q=abs(fract(p*.5+.5)*2.-1.);
- float lo=min(q.x,min(q.y,q.z));
- float hi=max(q.x,max(q.y,q.z));
- float mid=max(min(q.x,q.y),min(max(q.x,q.y),q.z));
- if(family==1) return max(.958-length(q),width-length(vec2(mid,lo)));
- if(family==0) return max(width-max(mid,.72*(mid+lo)),(.83-hi-.31*mid)*.95);
- return width-mid;
+ float small=min(q.x,q.z);
+ float large=max(q.x,q.z);
+ float w=width+.037*float(variant-1);
+ if(family==0){
+  float tier=max(min(.73-large,.36-q.y),min(.59-large,.51-q.y));
+  tier=max(tier,min(.45-large,.67-q.y));
+  float arch=min(w-small,.53-length(vec2(small,max(0.,q.y-.06))));
+  float arcade=min(.105-abs(small-.63),.22+.074*float(variant)-q.y);
+  return max(max(tier,w-large),max(arch,arcade));
+ }
+ float mid=max(small,min(large,q.y));
+ if(family==1){
+  float lo=min(small,q.y);
+  vec3 pores=vec3(large-.81,small-(.12+float(variant)*.17),q.y-.42);
+  float vault=max(.81+.043*float(variant)-length(q),w-length(vec2(lo,mid)));
+  float hollow=max(vault,.35-.028*float(variant)-length(pores));
+  vec3 bud=vec3(large-.52,small-(.31-float(variant)*.105),q.y-.57);
+  return min(hollow,length(bud)-.217);
+ }
+ float hi=max(large,q.y);
+ float rim=max(min(w+.19-mid,.59-hi),min(w+.09-mid,.78-hi));
+ return max(w-mid,rim);
 }
 
 float field(vec3 ray, float footprint) {
  vec3 delta=ray*clearance;
  float d=plane.w+dot(delta,plane.xyz);
- if(depth>=2) {
-  d=max(d,cut(grand+delta/9.)*9.);
+ float reach=(length(ray)+6.*footprint)*clearance+.0001;
+ // Keep exact ancestor silhouettes across zooms. Only the outermost
+ // cell blends into its tangent, well beyond the scale of distant arches.
+ if(depth>=6 && reach>=far_skip.z){
+  d=max(d,cut(sixth+delta/729.,motif)*729.);
   d=mix(support.w+dot(delta,support.xyz),d,coarse);
  }
- if(depth>=1) d=max(d,cut(outer+delta/3.)*3.);
+ if(depth>=5 && reach>=far_skip.y) d=max(d,cut(fifth+delta/243.,(motif+1)%3)*243.);
+ if(depth>=4 && reach>=far_skip.x) d=max(d,cut(fourth+delta/81.,(motif+2)%3)*81.);
+ if(depth>=3 && reach>=skip_radius.z) d=max(d,cut(great+delta/27.,motif)*27.);
+ if(depth>=2 && reach>=skip_radius.y) d=max(d,cut(grand+delta/9.,(motif+1)%3)*9.);
+ if(depth>=1 && reach>=skip_radius.x) d=max(d,cut(outer+delta/3.,(motif+2)%3)*3.);
  vec3 p=eye+delta;
  float amp=1.;
- float limit=clearance*max(.006,footprint*1.45);
- // A newly visible octave starts below the pixel footprint. Blend its
- // distance contribution, never two independently moving screen images.
- for(int i=0;i<7;i++){
+ // Distant silhouettes cost fewer octaves. Fade each approaching detail
+ // through the pixel footprint before including it in the full field.
+ // Screen-space relief is independent of the current render resolution.
+ // A tiny pore can recess a distant wall but cannot bore through its core.
+ // Near the camera the complete field is restored before a passage fills
+ // the view. Both representations of an octave use the same angular size.
+ float range=max(length(delta),.0001);
+ float limit=max(clearance*(ultra ? .0005 : .001),range*(ultra ? .0038 : .0055));
+ int variant=motif;
+ for(int i=0;i<10;i++){
+  if(d>=amp || amp<=limit || (!ultra && i>=8))break;
   float fade=1.-smoothstep(limit,limit*2.6,amp);
-  d=max(d,amp*(cut(p)-fade));
+  float child=amp*(cut(p,variant)-fade);
+  if(i>0 || depth>0){
+   float relief=mix(.46,2.3,smoothstep(.036*range,.132*range,amp));
+   child=min(child,max(d,-1.25*amp)+relief*amp);
+  }
+  d=max(d,child);
   amp*=.33333333;
-  if(d>=amp || amp<=limit)break;
+  variant=variant==2 ? 0 : variant+1;
   p=p*3.+shift;
  }
  return d/clearance;
@@ -191,13 +236,18 @@ void fragment(){
  float trace=0.;
  float eps=.001;
  bool hit=false;
- for(int j=0;j<52;j++){
-  eps=max(.001,t*pixel);
+ float far_limit=ultra ? 84. : 60.;
+ float budget=ultra ? 96. : 64.;
+ for(int j=0;j<96;j++){
+  if(!ultra && j>=64)break;
+  // Adapt shading to pixel size separately. Dynamic resolution changes
+  // must not open and close the holes that define the distant skyline.
+  eps=max(ultra ? .00052 : .001,t*(ultra ? .0014 : .0023));
   float d=field(rd*t,eps);
   if(d<eps){hit=true;break;}
   t+=d*.977;
   trace+=1.;
-  if(t>29.)break;
+  if(t>far_limit)break;
  }
  float sun=max(0.,dot(rd,key));
  float back=max(0.,dot(rd,normalize(vec3(.62,-.36,-.64))));
@@ -205,9 +255,13 @@ void fragment(){
  haze+=mix(lit,ember,.27)*.19*pow(back,5.);
  if(visual_style==1) haze+=mix(lit,ember,.38)*(.10+.08*rd.y);
  if(visual_style==2) haze=mix(haze,vec3(.66,.64,.62),.23+.17*rd.y);
+ // Backlight the far rock with cooler, diffuse light. The near facets keep
+ // their contrast while the vanishing point remains visible through a shaft.
+ haze+=mix(sky,lit,.47)*(.085+.10*max(0.,-rd.y));
  vec3 col=haze;
  if(hit){
   vec3 p=rd*t;
+  eps=max(eps,t*pixel);
   float e=eps*1.24;
   vec2 s=vec2(1.,-1.);
   vec3 n=normalize(s.xyy*field(p+s.xyy*e,eps)+s.yyx*field(p+s.yyx*e,eps)
@@ -219,22 +273,23 @@ void fragment(){
   rock.view=rd;
   rock.rim=1.-clamp(dot(n,-rd),0.,1.);
   rock.reach=clamp(field(p+key*radius+n*(eps*3.),eps)/radius,0.,1.);
-  rock.occlusion=mix(.17,1.,occ)*mix(1.,.42,smoothstep(7.,52.,trace));
+  rock.occlusion=mix(.17,1.,occ)*mix(1.,.42,smoothstep(8.,budget,trace));
   mineral_layers(eye+p*clearance,eps*clearance,rock);
-  float near_detail=1.-smoothstep(2.,13.,t);
+  float near_detail=1.-smoothstep(2.,14.,t);
   rock.detail*=near_detail;
   rock.fleck*=near_detail;
   rock.grain*=.38+.62*near_detail;
   if(visual_style==0) col=lumina(rock);
   else if(visual_style==1) col=iridescence(rock);
   else col=monolith(rock);
-  float fog=1.-exp(-t*(visual_style==2 ? .072 : .047));
-  fog=mix(fog,1.,smoothstep(14.,29.,t));
-  col=mix(col,haze,fog);
-  col=mix(col,haze*.82,smoothstep(33.,52.,trace));
- }else if(t<29.){col=haze*.82;}
+  float fog=1.-exp(-t*(visual_style==2 ? .041 : .027));
+  fog=mix(fog,1.,smoothstep(far_limit*.5,far_limit,t));
+  vec3 scatter=mix(lit,sky,.4)*(.14+.1*back);
+  col=mix(col,haze,fog)+scatter*(fog*(1.-fog)*3.);
+  col=mix(col,haze,smoothstep(budget*.74,budget,trace));
+ }
  if(visual_style==2) {
-  vec3 segment=rd*(min(t,29.)*clearance);
+  vec3 segment=rd*(min(t,far_limit)*clearance);
   float rays=mix(shafts(eye*3.+shift,3.*segment),shafts(eye,segment),coarse);
   col+=mix(ember,vec3(1.),.57)*rays*(1.-exp(-.24*t))*(.55+.57*sun);
  }

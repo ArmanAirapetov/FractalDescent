@@ -1,130 +1,256 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 OpenGL API 4.6 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Intel - Mesa Intel(R) UHD Graphics 620 (KBL GT2)
 
-PAIR visual=Lumina family=0 layer=3 edge=true into=false diff=0.007 percent=0.0
-PAIR visual=Lumina family=0 layer=3 edge=true into=false diff=0.007 percent=0.0
-PAIR visual=Lumina family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=0 layer=4 edge=true into=false diff=0.005 percent=0.0
-PAIR visual=Lumina family=0 layer=4 edge=true into=false diff=0.005 percent=0.0
-PAIR visual=Lumina family=0 layer=5 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=0 layer=6 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=0 layer=7 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=0 layer=8 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=0 layer=9 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=0 layer=10 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=0 layer=12 edge=false into=false diff=0.001 percent=0.0
-PAIR visual=Lumina family=0 layer=13 edge=false into=false diff=0.003 percent=0.0
-PAIR visual=Lumina family=0 layer=19 edge=false into=false diff=0.003 percent=0.0
-PAIR visual=Lumina family=1 layer=3 edge=true into=false diff=0.036 percent=0.01
-PAIR visual=Lumina family=1 layer=3 edge=true into=false diff=0.038 percent=0.01
-PAIR visual=Lumina family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=1 layer=4 edge=true into=false diff=0.042 percent=0.01
-PAIR visual=Lumina family=1 layer=4 edge=true into=false diff=0.043 percent=0.01
-PAIR visual=Lumina family=1 layer=5 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=1 layer=7 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=1 layer=8 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=1 layer=9 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=1 layer=8 edge=false into=false diff=0.0 percent=0.0
-PAIR visual=Lumina family=1 layer=7 edge=false into=false diff=0.002 percent=0.0
-PAIR visual=Lumina family=1 layer=8 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=1 layer=9 edge=false into=false diff=0.001 percent=0.0
-PAIR visual=Lumina family=2 layer=2 edge=false into=false diff=0.003 percent=0.0
-PAIR visual=Lumina family=2 layer=3 edge=true into=false diff=0.003 percent=0.0
-PAIR visual=Lumina family=2 layer=3 edge=true into=false diff=0.004 percent=0.0
-PAIR visual=Lumina family=2 layer=4 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=2 layer=4 edge=true into=false diff=0.004 percent=0.0
-PAIR visual=Lumina family=2 layer=4 edge=true into=false diff=0.005 percent=0.0
-PAIR visual=Lumina family=2 layer=5 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=2 layer=6 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=2 layer=7 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=2 layer=8 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=2 layer=9 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=2 layer=10 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Lumina family=2 layer=13 edge=false into=false diff=0.004 percent=0.0
-PAIR visual=Lumina family=2 layer=14 edge=false into=false diff=0.001 percent=0.0
-PAIR visual=Iridescence family=0 layer=3 edge=true into=false diff=0.018 percent=0.01
-PAIR visual=Iridescence family=0 layer=3 edge=true into=false diff=0.018 percent=0.01
-PAIR visual=Iridescence family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=0 layer=4 edge=true into=false diff=0.013 percent=0.0
-PAIR visual=Iridescence family=0 layer=4 edge=true into=false diff=0.012 percent=0.0
-PAIR visual=Iridescence family=0 layer=5 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=0 layer=6 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=0 layer=7 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=0 layer=8 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=0 layer=9 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=0 layer=10 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=0 layer=12 edge=false into=false diff=0.004 percent=0.0
-PAIR visual=Iridescence family=0 layer=13 edge=false into=false diff=0.005 percent=0.0
-PAIR visual=Iridescence family=0 layer=19 edge=false into=false diff=0.005 percent=0.0
-PAIR visual=Iridescence family=1 layer=3 edge=true into=false diff=0.103 percent=0.05
-PAIR visual=Iridescence family=1 layer=3 edge=true into=false diff=0.104 percent=0.06
-PAIR visual=Iridescence family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=1 layer=4 edge=true into=false diff=0.124 percent=0.07
-PAIR visual=Iridescence family=1 layer=4 edge=true into=false diff=0.129 percent=0.08
-PAIR visual=Iridescence family=1 layer=5 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=1 layer=7 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=1 layer=8 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=1 layer=9 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=1 layer=8 edge=false into=false diff=0.0 percent=0.0
-PAIR visual=Iridescence family=1 layer=7 edge=false into=false diff=0.004 percent=0.0
-PAIR visual=Iridescence family=1 layer=8 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=1 layer=9 edge=false into=false diff=0.001 percent=0.0
-PAIR visual=Iridescence family=2 layer=2 edge=false into=false diff=0.006 percent=0.0
-PAIR visual=Iridescence family=2 layer=3 edge=true into=false diff=0.005 percent=0.0
-PAIR visual=Iridescence family=2 layer=3 edge=true into=false diff=0.007 percent=0.01
-PAIR visual=Iridescence family=2 layer=4 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=2 layer=4 edge=true into=false diff=0.009 percent=0.0
-PAIR visual=Iridescence family=2 layer=4 edge=true into=false diff=0.012 percent=0.0
-PAIR visual=Iridescence family=2 layer=5 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=2 layer=6 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=2 layer=7 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=2 layer=8 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=2 layer=9 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=2 layer=10 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Iridescence family=2 layer=13 edge=false into=false diff=0.009 percent=0.0
-PAIR visual=Iridescence family=2 layer=14 edge=false into=false diff=0.003 percent=0.0
-PAIR visual=Monolith family=0 layer=3 edge=true into=false diff=0.006 percent=0.0
-PAIR visual=Monolith family=0 layer=3 edge=true into=false diff=0.006 percent=0.0
-PAIR visual=Monolith family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=0 layer=4 edge=true into=false diff=0.004 percent=0.0
-PAIR visual=Monolith family=0 layer=4 edge=true into=false diff=0.005 percent=0.0
-PAIR visual=Monolith family=0 layer=5 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=0 layer=6 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=0 layer=7 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=0 layer=8 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=0 layer=9 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=0 layer=10 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=0 layer=12 edge=false into=false diff=0.002 percent=0.0
-PAIR visual=Monolith family=0 layer=13 edge=false into=false diff=0.002 percent=0.0
-PAIR visual=Monolith family=0 layer=19 edge=false into=false diff=0.002 percent=0.0
-PAIR visual=Monolith family=1 layer=3 edge=true into=false diff=0.067 percent=0.03
-PAIR visual=Monolith family=1 layer=3 edge=true into=false diff=0.069 percent=0.03
-PAIR visual=Monolith family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=1 layer=4 edge=true into=false diff=0.064 percent=0.01
-PAIR visual=Monolith family=1 layer=4 edge=true into=false diff=0.063 percent=0.01
-PAIR visual=Monolith family=1 layer=5 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=1 layer=7 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=1 layer=8 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=1 layer=9 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=1 layer=8 edge=false into=false diff=0.0 percent=0.0
-PAIR visual=Monolith family=1 layer=7 edge=false into=false diff=0.002 percent=0.0
-PAIR visual=Monolith family=1 layer=8 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=1 layer=9 edge=false into=false diff=0.001 percent=0.0
-PAIR visual=Monolith family=2 layer=2 edge=false into=false diff=0.002 percent=0.0
-PAIR visual=Monolith family=2 layer=3 edge=true into=false diff=0.003 percent=0.0
-PAIR visual=Monolith family=2 layer=3 edge=true into=false diff=0.003 percent=0.0
-PAIR visual=Monolith family=2 layer=4 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=2 layer=4 edge=true into=false diff=0.007 percent=0.0
-PAIR visual=Monolith family=2 layer=4 edge=true into=false diff=0.008 percent=0.0
-PAIR visual=Monolith family=2 layer=5 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=2 layer=6 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=2 layer=7 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=2 layer=8 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=2 layer=9 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=2 layer=10 edge=false into=true diff=0.0 percent=0.0
-PAIR visual=Monolith family=2 layer=13 edge=false into=false diff=0.005 percent=0.0
-PAIR visual=Monolith family=2 layer=14 edge=false into=false diff=0.002 percent=0.0
-SUMMARY pairs=126 reverse=27 edges=36 mean=0.009 worst=0.129 failures=0
+PAIR profile=Performance visual=Lumina family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=3 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=3 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=2 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=0 layer=8 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=4 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=4 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=3 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=2 edge=false into=false diff=0.002 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=5 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=1 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=3 edge=true into=false diff=0.007 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=3 edge=true into=false diff=0.005 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=4 edge=true into=false diff=0.005 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=4 edge=true into=false diff=0.004 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=8 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=9 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=10 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=20 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=19 edge=false into=false diff=0.004 percent=0.0
+PAIR profile=Performance visual=Lumina family=2 layer=19 edge=false into=false diff=0.002 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=3 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=3 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=2 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=0 layer=8 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=3 edge=true into=false diff=0.002 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=3 edge=true into=false diff=0.002 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=4 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=4 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=3 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=2 edge=false into=false diff=0.003 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=5 edge=false into=false diff=0.002 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=1 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=3 edge=true into=false diff=0.012 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=3 edge=true into=false diff=0.012 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=4 edge=true into=false diff=0.008 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=4 edge=true into=false diff=0.008 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=8 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=9 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=10 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=20 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=19 edge=false into=false diff=0.007 percent=0.0
+PAIR profile=Performance visual=Iridescence family=2 layer=19 edge=false into=false diff=0.004 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=3 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=3 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=2 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=0 layer=8 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=4 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=4 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=3 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=2 edge=false into=false diff=0.002 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=5 edge=false into=false diff=0.002 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=1 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=3 edge=true into=false diff=0.009 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=3 edge=true into=false diff=0.009 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=4 edge=true into=false diff=0.006 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=4 edge=true into=false diff=0.005 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=8 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=9 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=10 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=20 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=19 edge=false into=false diff=0.005 percent=0.0
+PAIR profile=Performance visual=Monolith family=2 layer=19 edge=false into=false diff=0.003 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=3 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=3 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=2 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=0 layer=8 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=4 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=4 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=3 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=2 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=5 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=1 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=3 edge=true into=false diff=0.007 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=3 edge=true into=false diff=0.007 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=4 edge=true into=false diff=0.007 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=4 edge=true into=false diff=0.007 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=8 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=9 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=10 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=20 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=19 edge=false into=false diff=0.005 percent=0.0
+PAIR profile=Ultra visual=Lumina family=2 layer=19 edge=false into=false diff=0.002 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=3 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=3 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=2 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=0 layer=8 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=3 edge=true into=false diff=0.003 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=3 edge=true into=false diff=0.002 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=4 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=4 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=3 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=2 edge=false into=false diff=0.003 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=5 edge=false into=false diff=0.002 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=1 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=3 edge=true into=false diff=0.016 percent=0.01
+PAIR profile=Ultra visual=Iridescence family=2 layer=3 edge=true into=false diff=0.017 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=4 edge=true into=false diff=0.011 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=4 edge=true into=false diff=0.012 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=8 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=9 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=10 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=20 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=19 edge=false into=false diff=0.008 percent=0.0
+PAIR profile=Ultra visual=Iridescence family=2 layer=19 edge=false into=false diff=0.005 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=3 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=3 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=3 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=3 edge=true into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=2 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=0 layer=8 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=3 edge=true into=false diff=0.002 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=3 edge=true into=false diff=0.002 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=4 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=4 edge=true into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=3 edge=false into=false diff=0.001 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=2 edge=false into=false diff=0.002 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=5 edge=false into=false diff=0.002 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=1 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=3 edge=true into=false diff=0.013 percent=0.01
+PAIR profile=Ultra visual=Monolith family=2 layer=3 edge=true into=false diff=0.011 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=4 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=4 edge=true into=false diff=0.008 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=4 edge=true into=false diff=0.01 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=5 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=6 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=7 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=8 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=9 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=10 edge=false into=true diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=20 edge=false into=false diff=0.0 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=19 edge=false into=false diff=0.005 percent=0.0
+PAIR profile=Ultra visual=Monolith family=2 layer=19 edge=false into=false diff=0.004 percent=0.0
+SUMMARY pairs=252 reverse=54 edges=72 mean=0.001 worst=0.017 failures=0

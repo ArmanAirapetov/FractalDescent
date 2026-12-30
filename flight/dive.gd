@@ -24,7 +24,9 @@ var visual_style: int = 0:
 	set(value):
 		visual_style = value
 		mat.set_shader_parameter("visual_style", value)
+var ultra = false
 var family = 0
+var pattern = 0
 var exposure = 1.
 var sunlight = Vector3.ZERO
 var reflection = Vector3.ZERO
@@ -44,6 +46,12 @@ var elapsed = 0.
 var shift = Vector3.ZERO
 var outer = Vector3.ZERO
 var grand = Vector3.ZERO
+var great = Vector3.ZERO
+# These cells span 81, 243 and 729 local units. Rebuild their centres
+# from the last rebase to avoid accumulating tiny float32 increments.
+var fourth = Vector3.ZERO
+var fifth = Vector3.ZERO
+var sixth = Vector3.ZERO
 var plane = Vector4(0, 0, 0, -16)
 var depth = 0
 var history: Array = []
@@ -64,18 +72,17 @@ func begin(world: int, k: int):
 	world_seed = k
 	noise.seed = k
 	phase = noise.randf_range(0., TAU)
-	width = noise.randf_range(.316, .373)
-	if family == 1:
-		width *= 1.08
+	width = noise.randf_range(.267, .319)
+	pattern = noise.randi_range(0, 2)
 	shift = Vector3(
-		noise.randf_range(-.37, .37), noise.randf_range(-.37, .37), noise.randf_range(-.37, .37)
+		noise.randf_range(-.18, .18), noise.randf_range(-.23, .23), noise.randf_range(-.18, .18)
 	)
-	eye = Vector3(.081, .029, .14)
-	var yaw = noise.randf_range(.23, .63) * (-1 if k % 2 == 0 else 1)
-	orient = Basis.from_euler(
-		Vector3(-noise.randf_range(.28, .62), yaw, noise.randf_range(-.58, .58))
-	)
-	velocity = -orient.z
+	outer = Vector3.ZERO
+	grand = Vector3.ZERO
+	great = Vector3.ZERO
+	fourth = Vector3.ZERO
+	fifth = Vector3.ZERO
+	sixth = Vector3.ZERO
 	angular = Vector2.ZERO
 	scale_index = 0
 	bank = 0.
@@ -87,6 +94,7 @@ func begin(world: int, k: int):
 	plane = Vector4(0, 0, 0, -16)
 	support = plane
 	returning = false
+	find_overlook()
 	clearance = field()
 	speed_distance = clearance
 	exposure = 1.
@@ -105,34 +113,115 @@ func begin(world: int, k: int):
 	mat.set_shader_parameter("phase", phase)
 
 
-# This carving function is shared mathematically with reef.gdshader.
-func carved(p: Vector3) -> float:
+# Find a ledge looking across an open shaft. The search happens once, before
+# the preview. No direction or point of interest is imposed during flight.
+func sight_line(direction: Vector3) -> float:
+	var distance = field()
+	for i in 22:
+		var gap = field(direction * distance)
+		if gap < .008 or distance > 5.:
+			break
+		distance += gap * .96
+	return distance
+
+
+func find_overlook():
+	var best = -INF
+	var start = Vector3.ZERO
+	orient = Basis.from_euler(Vector3(-1.08, .48, 0.))
+	for i in 12:
+		var yaw = noise.randf_range(-PI, PI)
+		var view = Basis.from_euler(Vector3(
+			-noise.randf_range(.96, 1.22), yaw, noise.randf_range(-.32, .32)
+		))
+		var outward = Vector3(sin(yaw), 0., cos(yaw))
+		eye = outward * noise.randf_range(.08, .225) + Vector3.UP * noise.randf_range(.32, .6)
+		var gap = field()
+		if gap < .09:
+			continue
+		var ahead = sight_line(-view.z)
+		var near_edge = sight_line((-view.z - view.y * .88).normalized())
+		var far_edge = sight_line((-view.z + view.y * .72).normalized())
+		var score = minf(15., ahead / gap) + minf(9., far_edge / gap) * .5
+		score -= absf(near_edge / gap - 1.7) * 1.3 + absf(ahead - 2.)
+		if score > best:
+			best = score
+			start = eye
+			orient = view
+	eye = start
+	velocity = -orient.z
+
+
+# Signed clearance shared with cut() in reef.gdshader. Every copy has period
+# two. The phase of its architecture belongs to an absolute octave, even
+# when that octave moves between the fine and ancestor stacks.
+func carved(p: Vector3, level: int) -> float:
 	var a = wrap_cell(p).abs()
-	var mid = maxf(minf(a.x, a.y), minf(maxf(a.x, a.y), a.z))
-	var lo = minf(a.x, minf(a.y, a.z))
-	if family == 2:
-		return width - mid
+	var variant = posmod(pattern + level, 3)
+	var w = width + .037 * (variant - 1)
+	var small = minf(a.x, a.z)
+	var large = maxf(a.x, a.z)
+	if family == 0:
+		# Stepped courtyards, a central shaft and vaulted cross galleries.
+		var tier = maxf(minf(.73 - large, .36 - a.y), minf(.59 - large, .51 - a.y))
+		tier = maxf(tier, minf(.45 - large, .67 - a.y))
+		var arch = minf(w - small, .53 - Vector2(small, maxf(0., a.y - .06)).length())
+		var arcade = minf(.105 - absf(small - .63), .22 + .074 * variant - a.y)
+		return maxf(maxf(tier, w - large), maxf(arch, arcade))
+	var mid = maxf(small, minf(large, a.y))
 	if family == 1:
-		return maxf(.958 - a.length(), width - sqrt(mid * mid + lo * lo))
-	return maxf(
-		width - maxf(mid, .72 * (mid + lo)), (.83 - maxf(a.x, maxf(a.y, a.z)) - .31 * mid) * .95
-	)
+		# Eight satellite chambers rotate and change radius on successive
+		# levels. Each of their walls is carved again by the finer rosettes.
+		var lo = minf(small, a.y)
+		var pores = Vector3(large - .81, small - (.12 + variant * .17), a.y - .42)
+		var vault = maxf(.81 + .043 * variant - a.length(), w - Vector2(lo, mid).length())
+		var hollow = maxf(vault, .35 - .028 * variant - pores.length())
+		# A staggered ring of solid buds projects back into the chamber.
+		var bud = Vector3(large - .52, small - (.31 - variant * .105), a.y - .57)
+		return minf(hollow, bud.length() - .217)
+	var hi = maxf(large, a.y)
+	# Recessed square portals with two deep reveals around each tunnel.
+	var rim = maxf(minf(w + .19 - mid, .59 - hi), minf(w + .09 - mid, .78 - hi))
+	return maxf(w - mid, rim)
 
 
 func field(offset = Vector3.ZERO) -> float:
 	var d = plane.w + Vector3(plane.x, plane.y, plane.z).dot(offset)
-	if depth >= 2:
-		d = maxf(d, carved(grand + offset / 9.) * 9.)
+	if depth >= 6:
+		d = maxf(d, carved(sixth + offset / 729., scale_index - 6) * 729.)
 		# After pulling back, restore the exact coarse field over the overlap.
 		if returning:
 			var inherited = support.w + Vector3(support.x, support.y, support.z).dot(offset)
-			d = lerpf(inherited, d, smoothstep(SHARE, FULL, clearance))
+			if offset == Vector3.ZERO and inherited > SHARE and d < FULL and inherited > d:
+				# The blend itself depends on clearance. At a concave corner
+				# the tangent can be far above the restored wall. Feeding back
+				# the previous frame then oscillates. Solve the decreasing
+				# blend at the eye, and use that weight for rays and probes.
+				var low = SHARE
+				var high = FULL
+				for i in 16:
+					var mid = (low + high) * .5
+					if lerpf(inherited, d, smoothstep(SHARE, FULL, mid)) > mid:
+						low = mid
+					else:
+						high = mid
+				d = (low + high) * .5
+			else:
+				d = lerpf(inherited, d, smoothstep(SHARE, FULL, clearance))
+	if depth >= 5:
+		d = maxf(d, carved(fifth + offset / 243., scale_index - 5) * 243.)
+	if depth >= 4:
+		d = maxf(d, carved(fourth + offset / 81., scale_index - 4) * 81.)
+	if depth >= 3:
+		d = maxf(d, carved(great + offset / 27., scale_index - 3) * 27.)
+	if depth >= 2:
+		d = maxf(d, carved(grand + offset / 9., scale_index - 2) * 9.)
 	if depth >= 1:
-		d = maxf(d, carved(outer + offset / 3.) * 3.)
+		d = maxf(d, carved(outer + offset / 3., scale_index - 1) * 3.)
 	var p = eye + offset
 	var unit = 1.
-	for i in 6:
-		d = maxf(d, unit * carved(p))
+	for i in 10:
+		d = maxf(d, unit * carved(p, scale_index + i))
 		unit /= 3.
 		if d >= unit:
 			break
@@ -143,8 +232,22 @@ func field(offset = Vector3.ZERO) -> float:
 func advance(delta: Vector3):
 	travel += delta
 	eye = wrap_cell(eye + delta)
-	outer = wrap_cell(outer + delta / 3.)
-	grand = wrap_cell(grand + delta / 9.)
+	if not history.is_empty():
+		var origin = history.back()
+		outer = wrap_cell(origin[0] + travel / 3.)
+		grand = wrap_cell(origin[1] + travel / 9.)
+		great = wrap_cell(origin[2] + travel / 27.)
+		fourth = wrap_cell(origin[6] + travel / 81.)
+		fifth = wrap_cell(origin[7] + travel / 243.)
+		sixth = wrap_cell(origin[8] + travel / 729.)
+	elif depth > 0:
+		# At the oldest retained snapshot there is no earlier anchor.
+		outer = wrap_cell(outer + delta / 3.)
+		grand = wrap_cell(grand + delta / 9.)
+		great = wrap_cell(great + delta / 27.)
+		fourth = wrap_cell(fourth + delta / 81.)
+		fifth = wrap_cell(fifth + delta / 243.)
+		sixth = wrap_cell(sixth + delta / 729.)
 	plane.w += Vector3(plane.x, plane.y, plane.z).dot(delta)
 
 
@@ -152,29 +255,29 @@ func advance(delta: Vector3):
 # avoids instant switches between two faces at a corner. Its height at the
 # camera remains the actual signed distance.
 func update_support(dt: float):
-	if depth < 2:
+	if depth < 6:
 		support = plane
 		return
 	if returning:
 		if clearance < FULL:
 			return
 		returning = false
-	var h = carved(grand) * 9.
+	var level = scale_index - 6
+	var h = carved(sixth, level) * 729.
 	var n = Vector3(plane.x, plane.y, plane.z)
 	if h > plane.w:
-		var r = .0025
+		var r = .000045
+		n = Vector3.ZERO
 		for axis in [Vector3.RIGHT, Vector3.UP, Vector3.BACK]:
-			n += (
-				axis
-				* ((carved(grand + axis * r) - carved(grand - axis * r)) / (2. * r) - n.dot(axis))
-			)
+			var slope = carved(sixth + axis * r, level) - carved(sixth - axis * r, level)
+			n += axis * (slope / (2. * r))
 	var prev = Vector3(support.x, support.y, support.z)
 	n = prev.lerp(n.limit_length(1.), 1. - exp(-dt * 13.))
 	support = Vector4(n.x, n.y, n.z, maxf(h, plane.w))
 
 
 func magnify():
-	history.append([eye, outer, grand, plane, travel, depth])
+	history.append([eye, outer, grand, plane, travel, depth, great, fourth, fifth, sixth])
 	if history.size() > 96:
 		history.pop_front()
 	plane = support
@@ -183,10 +286,14 @@ func magnify():
 	support = plane
 	returning = false
 	travel = Vector3.ZERO
+	sixth = fifth
+	fifth = fourth
+	fourth = great
+	great = grand
 	grand = outer
 	outer = eye
 	eye = wrap_cell(eye * 3. + shift)
-	depth = mini(depth + 1, 2)
+	depth = mini(depth + 1, 6)
 	scale_index += 1
 
 
@@ -202,6 +309,10 @@ func withdraw():
 	plane = snapshot[3]
 	travel = snapshot[4]
 	depth = snapshot[5]
+	great = snapshot[6]
+	fourth = snapshot[7]
+	fifth = snapshot[8]
+	sixth = snapshot[9]
 	advance(delta)
 	support = inherited
 	returning = true
@@ -226,8 +337,8 @@ func step(dt: float, stick: Vector2, pace: float, hero: int):
 
 func integrate(dt: float, stick: Vector2, pace: float, hero: int):
 	elapsed += dt
-	var motion = clampf(pace, .16, 2.7)
-	clock += dt * sqrt(motion)
+	var motion = clampf(pace, 0., 4.36)
+	clock += dt * sqrt(maxf(.32, motion))
 	var target = stick * [1.32, 1.18, 1.57][hero]
 	angular = angular.lerp(target, 1. - exp(-dt * (4.65 if stick.length() > .04 else 4.15)))
 	var roll = -.39 * angular.x + .13 * sin(clock * .3 + phase)
@@ -236,9 +347,21 @@ func integrate(dt: float, stick: Vector2, pace: float, hero: int):
 	# damps angular velocity and the pilot continues along the chosen heading.
 	orient = (orient * Basis.from_euler(Vector3(angular.y, -angular.x, 0.) * dt)).orthonormalized()
 	velocity = velocity.lerp(-orient.z, 1. - exp(-dt * 3.1))
-	var step_size = minf(.26, dt * .89 * motion)
-	speed_distance = lerpf(speed_distance, clearance, 1. - exp(-dt * 8. * motion))
-	var delta = velocity * clampf(speed_distance, clearance * .8, clearance * 1.2) * step_size
+	if motion <= 0.:
+		return
+	# Probe along the flight path. Along a wall the probe stays clear, but
+	# on approach to a face it closes and we descend at the local scale.
+	var probe = field(velocity * clearance) / clearance
+	var glide = smoothstep(.14, .86, probe) * (1. - smoothstep(1.14, 1.9, probe))
+	var stride = clearance * (1. + 1.72 * glide)
+	speed_distance = lerpf(speed_distance, stride, 1. - exp(-dt * 6.5 * motion))
+	var speed = clampf(speed_distance, clearance * .83, stride * 1.14)
+	var delta = velocity * minf(.14 * clearance, dt * .89 * motion * speed)
+	# A second face can enter the path before the look-ahead sample. Limit
+	# the rate of depth change there without clipping tangential motion.
+	var budget = dt * motion * clearance * 1.61
+	if delta.length() > budget and absf(field(delta) - clearance) > budget:
+		delta = delta.limit_length(budget)
 	advance(delta)
 	support.w += Vector3(support.x, support.y, support.z).dot(delta)
 	update_support(dt)
@@ -266,11 +389,43 @@ func draw(aspect: float, pace: float):
 	mat.set_shader_parameter("frame", frame)
 	mat.set_shader_parameter("exposure", exposure)
 	mat.set_shader_parameter("aspect", aspect)
-	mat.set_shader_parameter("aperture", (.81 + .06 * (pace - 1.)) / maxf(1., aspect * .78))
+	mat.set_shader_parameter("aperture", (.88 + .065 * (pace - 1.)) / maxf(1., aspect * .78))
 	mat.set_shader_parameter("clearance", distance)
-	mat.set_shader_parameter("outer", eye if shared else outer)
-	mat.set_shader_parameter("grand", outer if shared else grand)
-	mat.set_shader_parameter("depth", mini(2, depth + 1) if shared else depth)
+	var parents = mini(6, depth + 1) if shared else depth
+	var level = scale_index + int(shared)
+	var first = eye if shared else outer
+	var second = outer if shared else grand
+	var third = grand if shared else great
+	mat.set_shader_parameter("outer", first)
+	mat.set_shader_parameter("grand", second)
+	mat.set_shader_parameter("great", third)
+	var far_a = great if shared else fourth
+	var far_b = fourth if shared else fifth
+	var far_c = fifth if shared else sixth
+	mat.set_shader_parameter("fourth", far_a)
+	mat.set_shader_parameter("fifth", far_b)
+	mat.set_shader_parameter("sixth", far_c)
+	mat.set_shader_parameter("depth", parents)
+	mat.set_shader_parameter("motif", (pattern + level) % 3)
+	# Unit-Lipschitz cuts: an ancestor negative here cannot contribute any
+	# positive clearance before this radius. The shader pads for normals.
+	var skip = Vector3.ZERO
+	if parents >= 1:
+		skip.x = -3. * carved(first, level - 1)
+	if parents >= 2:
+		skip.y = -9. * carved(second, level - 2)
+	if parents >= 3:
+		skip.z = -27. * carved(third, level - 3)
+	mat.set_shader_parameter("skip_radius", skip)
+	var far_skip = Vector3.ZERO
+	if parents >= 4:
+		far_skip.x = -81. * carved(far_a, level - 4)
+	if parents >= 5:
+		far_skip.y = -243. * carved(far_b, level - 5)
+	if parents >= 6 and distance >= FULL:
+		far_skip.z = -729. * carved(far_c, level - 6)
+	mat.set_shader_parameter("far_skip", far_skip)
+	mat.set_shader_parameter("ultra", ultra)
 	mat.set_shader_parameter("plane", parent)
 	mat.set_shader_parameter("support", support)
 	mat.set_shader_parameter("coarse", smoothstep(SHARE, FULL, distance))

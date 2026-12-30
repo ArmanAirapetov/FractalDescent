@@ -44,6 +44,12 @@ var flip = 1.
 var burst = 0.
 var brake = 0.
 var pace = 1.
+var cruise_speed = 1.
+var speed_timer = 0.
+var fingers = {}
+var changing_speed = false
+var gesture_y = 0.
+var gesture_speed = 1.
 var hand = -1
 var origin: Vector2
 var held = 0.
@@ -110,6 +116,7 @@ func _ready():
 		var saved = config.get_value("flight", "visual_style", 0)
 		if saved is int and saved >= 0 and saved < dive.STYLES.size():
 			dive.visual_style = saved
+		dive.ultra = config.get_value("flight", "graphics_quality", 0) == 1
 	default_quality = quality
 	get_viewport().scaling_3d_scale = quality
 	ui = Hud.new()
@@ -161,40 +168,56 @@ func setup_dive(k: int):
 	field_quad.material_override = dive.mat
 	dive.begin(map_id, k)
 	spawn_list.clear()
-	quality = .82
-	if OS.has_feature("android"):
-		# The rounded cuts in Organic Abyss evaluate two lengths per octave.
-		quality = .36 if map_id == 1 else .41
-	if OS.has_feature("web"):
-		quality = web_quality()
-	apply_quality()
+	configure_graphics()
 	hidden_hud = 0.
 	cam.transform = Transform3D.IDENTITY
 	last_speed = 1.
 	aim = Vector2.ZERO
+
+
+func configure_graphics():
+	quality = 1. if dive.ultra else .82
+	if OS.has_feature("android"):
+		quality = [.37, .32, .41][map_id] if dive.ultra else [.27, .24, .30][map_id]
+	elif OS.has_feature("web"):
+		var pixels = get_window().size
+		var budget = 148000. if dive.ultra else 76000.
+		var cap = .78 if dive.ultra else .54
+		quality = clampf(sqrt(budget / maxf(1., pixels.x * pixels.y)), .22, cap)
+	apply_quality()
 	samples.clear()
 	misses = 0
-	fps30 = false
-	Engine.max_fps = 60
-
-
-func web_quality() -> float:
-	# A wide window would otherwise multiply the number of traced rays on resize.
-	var pixels = get_window().size
-	return clampf(sqrt(110000. / maxf(1., pixels.x * pixels.y)), .22, .54)
+	last_stamp = 0
+	last_perf = Time.get_ticks_msec()
+	fps30 = dive.ultra
+	Engine.max_fps = 30 if dive.ultra else 60
 
 
 func resize_web():
-	if not diving:
+	if diving:
+		configure_graphics()
+		if mode != "flight" and mode != "home":
+			update_view(0.)
+
+
+func save_visuals():
+	var config = ConfigFile.new()
+	config.set_value("flight", "visual_style", dive.visual_style)
+	config.set_value("flight", "graphics_quality", int(dive.ultra))
+	if config.save(SETTINGS) != OK:
+		push_warning("Graphics settings saved for this session only")
+
+
+func select_quality(ultra: bool):
+	if not diving or mode not in ["home", "pause"] or dive.ultra == ultra:
 		return
-	quality = web_quality()
-	apply_quality()
-	if mode != "flight" and mode != "home":
-		update_view(0.)
-	samples.clear()
-	misses = 0
-	fps30 = false
-	Engine.max_fps = 60
+	dive.ultra = ultra
+	configure_graphics()
+	if mode == "pause":
+		draw_reef()
+	save_visuals()
+	ui.queue_redraw()
+	print("QUALITY ", "Ultra" if ultra else "Performance")
 
 
 func apply_quality():
@@ -243,10 +266,7 @@ func select_style(index: int):
 		# Keep performance windows specific to one material.
 		samples.clear()
 		last_perf = Time.get_ticks_msec()
-		var config = ConfigFile.new()
-		config.set_value("flight", "visual_style", index)
-		if config.save(SETTINGS) != OK:
-			push_warning("Visual style saved for this session only")
+		save_visuals()
 		print("VISUAL ", dive.STYLES[index])
 	ui.queue_redraw()
 
@@ -369,7 +389,24 @@ func record_site():
 		message("Discovery saved for this session")
 
 
+func set_cruise(value: float):
+	if not diving or mode != "flight":
+		return
+	cruise_speed = clampf(snappedf(value, .01), 0., 4.)
+	speed_timer = 1.5
+	if cruise_speed == 0.:
+		pace = 0.
+		burst = 0.
+	ui.queue_redraw()
+
+
 func cancel_touch():
+	fingers.clear()
+	changing_speed = false
+	clear_steering()
+
+
+func clear_steering():
 	hand = -1
 	stick = Vector2.ZERO
 	held = 0.
@@ -378,6 +415,25 @@ func cancel_touch():
 
 
 func touch(id: int, at: Vector2, down: bool):
+	# A pair takes exclusive ownership through the last release. Neither
+	# release may become a tap, a brake or a turn with a stale origin.
+	if diving and mode == "flight" and id < 99:
+		if down:
+			fingers[id] = at
+			if fingers.size() >= 2 or changing_speed:
+				if fingers.size() == 2:
+					clear_steering()
+					changing_speed = true
+					gesture_speed = cruise_speed
+					gesture_y = finger_center()
+					speed_timer = 1.5
+				return
+		else:
+			fingers.erase(id)
+			if changing_speed:
+				changing_speed = not fingers.is_empty()
+				speed_timer = 1.5
+				return
 	if down:
 		if hand != -1:
 			return
@@ -407,7 +463,20 @@ func touch(id: int, at: Vector2, down: bool):
 		cancel_touch()
 
 
+func finger_center() -> float:
+	var points = fingers.values()
+	return (points[0].y + points[1].y) * .5
+
+
 func motion(id: int, at: Vector2):
+	if fingers.has(id):
+		fingers[id] = at
+		if changing_speed:
+			if fingers.size() == 2:
+				var dy = gesture_y - finger_center()
+				var value = gesture_speed + signf(dy) * maxf(0., absf(dy) - 5.) / 90.
+				set_cruise(value)
+			return
 	if hand != id:
 		return
 	var diff = at - origin
@@ -422,15 +491,29 @@ func motion(id: int, at: Vector2):
 
 func _input(e):
 	if e is InputEventScreenTouch:
-		touch(e.index, e.position, e.pressed)
+		if e.canceled:
+			cancel_touch()
+		else:
+			touch(e.index, e.position, e.pressed)
 	elif e is InputEventScreenDrag:
 		motion(e.index, e.position)
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		touch(99, e.position, e.pressed)
+	elif e is InputEventMouseButton and e.pressed:
+		if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			set_cruise(cruise_speed + (.25 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -.25))
 	elif e is InputEventMouseMotion:
 		motion(99, e.position)
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
+			KEY_EQUAL, KEY_PLUS, KEY_KP_ADD:
+				set_cruise(cruise_speed + .25)
+			KEY_MINUS, KEY_KP_SUBTRACT:
+				set_cruise(cruise_speed - .25)
+			KEY_0, KEY_KP_0:
+				set_cruise(0.)
+			KEY_R:
+				set_cruise(1.)
 			KEY_1, KEY_2, KEY_3:
 				select_style(e.keycode - KEY_1)
 			KEY_ESCAPE, KEY_P:
@@ -475,6 +558,8 @@ func menu(action: String):
 		return
 	cancel_touch()
 	match action:
+		"performance", "ultra":
+			select_quality(action == "ultra")
 		"world+", "world-":
 			map_id = posmod(map_id + (1 if action == "world+" else -1), 3)
 			preview_world()
@@ -486,7 +571,10 @@ func menu(action: String):
 			if action == "start":
 				root_seed = preview_seed
 				launch = 0.
+				cruise_speed = 1.
+				speed_timer = 0.
 				samples.clear()
+				last_perf = Time.get_ticks_msec()
 				hidden_hud = 0.
 				run_time = 0.
 				flip = 1.
@@ -537,6 +625,14 @@ func menu(action: String):
 
 
 func flight(dt: float):
+	# Resolve launch, braking and boost envelopes at the same rate as
+	# steering. The 30 and 60 FPS profiles follow the same path.
+	var ticks = maxi(1, ceili(dt * 119.99)) if diving else 1
+	for i in ticks:
+		flight_tick(dt / ticks)
+
+
+func flight_tick(dt: float):
 	run_time += dt
 	if hand != -1:
 		held += dt
@@ -551,17 +647,15 @@ func flight(dt: float):
 	burst = maxf(0., burst - dt)
 	var impulse = smoothstep(0., .7, burst) * (1. - smoothstep(.88, 1.16, burst))
 	var boost = 1. + impulse * (1.45 if hero_id == 1 else 1.)
-	pace = lerpf(pace, lerpf(boost, .29, smoothstep(0., 1., brake)), 1. - exp(-dt * 7.))
 	if diving:
 		hidden_hud += dt
-		launch = minf(1., launch + dt / 1.12)
-		dive.step(
-			dt,
-			turn,
-			pace * [1., 1.09, .93][hero_id] * lerpf(.21, 1., smoothstep(0., 1., launch)),
-			hero_id
-		)
+		speed_timer = maxf(0., speed_timer - dt)
+		launch = minf(1., launch + dt / 2.5)
+		var target = minf(4., cruise_speed * boost) * lerpf(1., .29, smoothstep(0., 1., brake))
+		pace = lerpf(pace, target, 1. - exp(-dt * 7.))
+		dive.step(dt, turn, dive_speed() * [1., 1.09, .93][hero_id], hero_id)
 		return
+	pace = lerpf(pace, lerpf(boost, .29, smoothstep(0., 1., brake)), 1. - exp(-dt * 7.))
 	var normal_speed = TUNE_SPEED[hero_id]
 	velocity = velocity.lerp(
 		turn * TURN_RATE[hero_id] * lerpf(1., .88 if hero_id == 2 else .61, brake),
@@ -611,10 +705,20 @@ func place_flyer(center: Vector2, diameter: float, steer: Vector2, dt: float):
 	aim = aim.lerp(steer, 1. - exp(-dt * 9.))
 	last_speed = lerpf(last_speed, pace, 1. - exp(-dt * 4.6))
 	diameter *= 1.15 if hero_id == 1 else 1.
-	diameter *= 1. - .085 * (last_speed - 1.)
+	diameter *= 1. - .085 * (minf(last_speed, 2.2) - 1.)
 	silhouette.size = Vector2.ONE * diameter
 	silhouette.position = center - silhouette.size * .5
-	hero.pose(time, aim, brake, flip)
+	hero.pose(time, aim, brake, flip, last_speed if diving else 1.)
+
+
+func dive_speed() -> float:
+	return pace * lerpf(.17, 1., smoothstep(0., 1., launch))
+
+
+func draw_reef():
+	var pixels = get_window().size.y * quality
+	dive.pixel = clampf(1.16 / maxf(1., pixels), .00052 if dive.ultra else .00091, .005)
+	dive.draw(get_viewport().get_visible_rect().size.aspect(), dive_speed())
 
 
 func update_view(dt: float):
@@ -622,17 +726,16 @@ func update_view(dt: float):
 	var viewport_size = get_viewport().get_visible_rect().size
 	if diving:
 		if home:
-			dive.step(dt * .21, Vector2.ZERO, 1., hero_id)
-		var pixels = get_window().size.y * quality
-		dive.pixel = clampf(1.16 / maxf(1., pixels), .00091, .004)
-		dive.draw(viewport_size.aspect(), pace)
+			# Preserve the overlook even when the menu stays open for minutes.
+			dive.step(dt * .35, Vector2.ZERO, 0., hero_id)
+		draw_reef()
 		light_flyer()
 		var turn = dive.angular * .60
 		var progress = smoothstep(0., 1., launch)
 		var anchor = viewport_size * .5
-		anchor.y += lerpf(sin(time * 1.25) * 10., 38., progress)
+		anchor.y += lerpf(-49. + sin(time * 1.25) * 9., 52., progress)
 		anchor += Vector2(-turn.x * 30., -turn.y * 17.)
-		place_flyer(anchor, lerpf(minf(292., viewport_size.x * .74), 101., progress), turn, dt)
+		place_flyer(anchor, lerpf(minf(292., viewport_size.x * .74), 66., progress), turn, dt)
 		hero.rotation.z += sin(time * .86) * .16 * (1. - progress)
 		return
 	var steer = velocity / TURN_RATE[hero_id]
@@ -688,6 +791,10 @@ func perf():
 		quality,
 		" visual=",
 		dive.STYLES[dive.visual_style] if diving else "Expedition",
+		" profile=",
+		("Ultra" if dive.ultra else "Performance") if diving else "Expedition",
+		" cruise=",
+		snappedf(cruise_speed, .01) if diving else 1.,
 		" zoom=",
 		dive.scale_index if diving else 0,
 		" objects=",
@@ -696,6 +803,11 @@ func perf():
 		int(OS.get_static_memory_usage() / 1048576.)
 	)
 	samples.clear()
+	if diving and dive.ultra:
+		if fps < 29 and quality > .28:
+			quality = maxf(.28, quality - .035)
+			apply_quality()
+		return
 	if diving and OS.has_feature("android") and fps >= 51 and fps < 57 and quality > .23:
 		quality = maxf(.22, quality - .03)
 		apply_quality()

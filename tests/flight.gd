@@ -96,16 +96,110 @@ func flight_state(game):
 		sim.eye, sim.orient, sim.angular, sim.velocity, sim.bank, sim.scale_index,
 		sim.clearance, sim.speed_distance, sim.clock, sim.elapsed, sim.exposure,
 		sim.history.duplicate(true), game.run_time, game.time, game.launch, game.flip,
-		game.burst, game.brake, game.pace, game.aim, game.stick, game.hand,
+		game.burst, game.brake, game.pace, game.cruise_speed, game.aim, game.stick, game.hand,
 		game.hero.body.transform, game.silhouette.position, game.silhouette.size
 	]
 
 
-func key_style(game, index: int):
+func press(game, code: int):
 	var key = InputEventKey.new()
 	key.pressed = true
-	key.keycode = KEY_1 + index
+	key.keycode = code
 	game._input(key)
+
+
+func key_style(game, index: int):
+	press(game, KEY_1 + index)
+
+
+func speed_gesture(game, y: float, dy: float):
+	var first = Vector2(125, y)
+	var second = Vector2(220, y)
+	game.touch(2, first, true)
+	game.touch(3, second, true)
+	game.motion(2, first + Vector2(0, dy))
+	game.motion(3, second + Vector2(0, dy))
+	game.touch(2, first + Vector2(0, dy), false)
+	game.motion(3, second + Vector2(95, -10))
+	for i in 20:
+		game.flight(1. / 60.)
+	game.touch(3, second, false)
+	check(game.stick == Vector2.ZERO and game.hand == -1 and game.fingers.is_empty()
+		and not game.changing_speed and not game.slowing and game.flip == 1.
+		and game.brake == 0. and game.burst == 0., "stray gesture after speed change")
+
+
+func check_speed(game):
+	for i in 180:
+		game.flight(1. / 60.)
+	speed_gesture(game, 560, -300)
+	check(game.cruise_speed == 4. and game.speed_timer > 1., "two-finger acceleration")
+	game.menu("pause")
+	var frozen = flight_state(game)
+	game.menu("ultra")
+	press(game, KEY_0)
+	game._process(.05)
+	check(game.dive.ultra and Engine.max_fps == 30 and flight_state(game) == frozen,
+		"Ultra changed flight state")
+	game.menu("performance")
+	check(not game.dive.ultra and Engine.max_fps == 60 and flight_state(game) == frozen,
+		"Performance changed flight state")
+	game.menu("ultra")
+	game.menu("resume")
+	check(game.cruise_speed == 4., "resume lost speed")
+	speed_gesture(game, 190, 420)
+	var eye = game.dive.eye
+	var basis = game.dive.orient
+	var clock = game.dive.clock
+	game.touch(1, Vector2(162, 443), true)
+	game.motion(1, Vector2(85, 473))
+	for i in 100:
+		game.flight(1. / 60.)
+	game.touch(1, Vector2(85, 473), false)
+	check(game.pace == 0. and game.dive.eye == eye and game.dive.clock > clock
+		and game.dive.orient != basis and game.speed_timer == 0., "hover, look or HUD")
+	press(game, KEY_R)
+	press(game, KEY_PLUS)
+	check(game.cruise_speed == 1.25, "keyboard speed")
+	press(game, KEY_MINUS)
+	var wheel = InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	game._input(wheel)
+	check(game.cruise_speed == .75, "mouse wheel")
+	press(game, KEY_0)
+	check(game.cruise_speed == 0., "keyboard hover")
+	print("Speed gesture, handoff, hover, look, HUD, keyboard, wheel and paused quality OK")
+
+
+func compare_flight_rates(game):
+	var states = []
+	for rate in [30, 60, 120]:
+		game.menu("home")
+		game.menu("ultra" if rate == 30 else "performance")
+		game.preview_seed = 3157832
+		game.setup_dive(game.preview_seed)
+		game.menu("start")
+		check(game.cruise_speed == 1., "new flight retained speed")
+		var angle = rad_to_deg(asin(game.dive.orient.z.y))
+		check(angle > 54.9 and angle < 70.1, "launch angle")
+		for second in 15:
+			if second == 2:
+				game.set_cruise(0.)
+			elif second == 4:
+				game.set_cruise(4.)
+			elif second == 11:
+				game.set_cruise(.25)
+			game.stick = Vector2(.12, -.25) if second == 3 else Vector2.ZERO
+			for tick in rate:
+				game.flight(1. / rate)
+		var sim = game.dive
+		states.append([sim.eye, sim.orient, sim.velocity, sim.scale_index, sim.clock, game.pace])
+		check(sim.scale_index >= 3, "shallow accelerated descent")
+	check(states[0] == states[1] and states[1] == states[2], "trajectory depends on profile")
+	game.menu("pause")
+	game.menu("ultra")
+	print("Identical launch, hover and 4x descent at 30, 60, 120 Hz, depth ", states[0][3])
 
 
 func compare_styles(game):
@@ -137,6 +231,7 @@ func run():
 	game.set_process(false)
 	game.update_view(1. / 60.)
 	check(game.dive.visual_style == 0, "Lumina must be the default")
+	check(not game.dive.ultra, "Performance must be the default")
 	var preview = flight_state(game)
 	game.menu("style2")
 	check(game.dive.visual_style == 2 and flight_state(game) == preview, "preview changed")
@@ -174,6 +269,8 @@ func run():
 	game._process(.05)
 	check(game.dive.eye == here, "motion while paused")
 	compare_styles(game)
+	check_speed(game)
+	compare_flight_rates(game)
 	for style in 3:
 		compare_rates(game.dive, style)
 		for variant in 3:
@@ -182,6 +279,9 @@ func run():
 		game.menu("hero+")
 		game.menu("world+")
 		game.menu("expedition")
+		var prior = game.cruise_speed
+		press(game, KEY_0)
+		check(Engine.max_fps == 60 and game.cruise_speed == prior, "expedition speed leak")
 		key_style(game, 2)
 		game.menu("pause")
 		game.menu("compare")
@@ -212,6 +312,7 @@ func run():
 	await process_frame
 	var fresh = load("res://main.tscn").instantiate()
 	root.add_child(fresh)
+	check(fresh.dive.ultra, "quality persistence")
 	check(fresh.journal.size() == 3, "journal persistence")
 	check(fresh.dive.visual_style == 1, "visual style persistence")
 	print("RESULT errors=", errors)
