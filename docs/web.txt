@@ -1,0 +1,27 @@
+file
+ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL 4.6)
+log FLIGHT seed=1752517459 style=0 suit=0
+log PERF t=2.7 fps=60.0 p95=17.0 max=22.0 scale=0.54 zoom=0 objects=1452.0 memMB=0
+log PERF t=5.7 fps=60.0 p95=17.0 max=18.0 scale=0.54 zoom=2 objects=1452.0 memMB=0
+log PERF t=8.7 fps=60.0 p95=17.0 max=26.0 scale=0.54 zoom=3 objects=1452.0 memMB=0
+resize
+log PERF t=11.7 fps=60.0 p95=17.0 max=53.0 scale=0.33850160019316 zoom=2 objects=1438.0 memMB=0
+log PERF t=14.7 fps=60.0 p95=17.0 max=18.0 scale=0.33850160019316 zoom=1 objects=1438.0 memMB=0
+log PERF t=17.7 fps=57.0 p95=18.0 max=39.0 scale=0.33850160019316 zoom=1 objects=1438.0 memMB=0
+log PERF t=20.7 fps=60.0 p95=17.0 max=19.0 scale=0.33850160019316 zoom=1 objects=1438.0 memMB=0
+
+http
+ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL 4.6)
+log FLIGHT seed=2137965154 style=0 suit=0
+log PERF t=0.6 fps=60.0 p95=17.0 max=18.0 scale=0.54 zoom=0 objects=1452.0 memMB=0
+log PERF t=3.6 fps=60.0 p95=17.0 max=18.0 scale=0.54 zoom=0 objects=1452.0 memMB=0
+log PERF t=6.6 fps=60.0 p95=17.0 max=21.0 scale=0.54 zoom=0 objects=1452.0 memMB=0
+log PERF t=9.6 fps=60.0 p95=17.0 max=18.0 scale=0.54 zoom=2 objects=1452.0 memMB=0
+log PERF t=12.6 fps=60.0 p95=17.0 max=18.0 scale=0.54 zoom=1 objects=1452.0 memMB=0
+log PERF t=15.6 fps=60.0 p95=17.0 max=70.0 scale=0.54 zoom=3 objects=1452.0 memMB=0
+log PERF t=18.6 fps=58.0 p95=21.0 max=101.0 scale=0.33850160019316 zoom=4 objects=1438.0 memMB=0
+log PERF t=21.7 fps=60.0 p95=17.0 max=18.0 scale=0.33850160019316 zoom=6 objects=1438.0 memMB=0
+log PERF t=24.7 fps=60.0 p95=17.0 max=19.0 scale=0.33850160019316 zoom=7 objects=1438.0 memMB=0
+log PERF t=27.7 fps=60.0 p95=18.0 max=23.0 scale=0.33850160019316 zoom=8 objects=1438.0 memMB=0
+log PERF t=30.6 fps=59.0 p95=21.0 max=36.0 scale=0.33850160019316 zoom=10 objects=1438.0 memMB=0
+log PERF t=33.7 fps=60.0 p95=17.0 max=18.0 scale=0.33850160019316 zoom=11 objects=1438.0 memMB=0

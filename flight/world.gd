@@ -313,9 +313,19 @@ func build_shrine():
 	aura = light(shrine, Vector3(0, 0, .36), 1.9, Vector3(1., .59, .11), 1.41, 1.)
 
 
-func move_site(dt: float):
+func project_view(unit: float):
+	material.set_shader_parameter("distance_unit", unit)
+	material.set_shader_parameter("room_origin", position)
+	material.set_shader_parameter("room_scale", scale.x)
+
+
+func move_site(dt: float, distance: float):
 	if not has_site:
 		return
+	var passing = smoothstep(15., 18.2, distance)
+	shrine.visible = passing < 1.
+	material.set_shader_parameter("dissolve", passing)
+	aura.material_override.set_shader_parameter("strength", 1.41 * (1. - passing))
 	shrine.rotate_z(dt * (.23 + opening * .68))
 	if awake and opening < 1.:
 		opening = minf(1., opening + dt * 1.38)

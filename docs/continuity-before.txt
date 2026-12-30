@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.6 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Intel - Mesa Intel(R) UHD Graphics 620 (KBL GT2)
+
+PAIR family=0 layer=4 into=true diff=8.037 percent=10.77
+PAIR family=0 layer=5 into=true diff=6.241 percent=8.1
+PAIR family=0 layer=6 into=true diff=13.475 percent=19.8
+PAIR family=0 layer=7 into=true diff=17.08 percent=25.08
+PAIR family=0 layer=8 into=true diff=14.266 percent=20.32
+PAIR family=0 layer=9 into=true diff=11.369 percent=17.03
+PAIR family=0 layer=10 into=true diff=12.168 percent=18.47
+PAIR family=0 layer=14 into=false diff=12.501 percent=21.0
+PAIR family=0 layer=14 into=false diff=11.42 percent=19.79
+PAIR family=0 layer=15 into=false diff=14.247 percent=26.01
+PAIR family=1 layer=4 into=true diff=13.708 percent=21.04
+PAIR family=1 layer=5 into=true diff=13.588 percent=20.12
+PAIR family=1 layer=6 into=true diff=15.214 percent=23.58
+PAIR family=1 layer=7 into=true diff=12.076 percent=17.98
+PAIR family=1 layer=8 into=true diff=3.979 percent=2.96
+PAIR family=1 layer=9 into=true diff=8.847 percent=12.54
+PAIR family=1 layer=10 into=true diff=4.511 percent=5.43
+PAIR family=1 layer=9 into=false diff=19.121 percent=34.63
+PAIR family=1 layer=13 into=false diff=16.531 percent=36.47
+PAIR family=1 layer=11 into=false diff=12.728 percent=20.85
+PAIR family=2 layer=4 into=true diff=6.962 percent=7.47
+PAIR family=2 layer=5 into=true diff=11.431 percent=14.71
+PAIR family=2 layer=6 into=true diff=3.943 percent=2.78
+PAIR family=2 layer=7 into=true diff=3.339 percent=1.48
+PAIR family=2 layer=8 into=true diff=8.011 percent=9.0
+PAIR family=2 layer=9 into=true diff=6.136 percent=7.49
+PAIR family=2 layer=10 into=true diff=12.895 percent=17.91
+PAIR family=2 layer=25 into=false diff=10.296 percent=22.65
+PAIR family=2 layer=24 into=false diff=11.63 percent=21.57
+SUMMARY pairs=29 reverse=8 mean=10.888 worst=19.121 failures=29

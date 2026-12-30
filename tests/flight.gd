@@ -61,11 +61,31 @@ func probe_dive(sim, style: int, variant: int):
 	)
 
 
+func compare_rates(sim, style: int):
+	var states = []
+	for rate in [30, 60, 120]:
+		sim.begin(style, 3157817 + style)
+		for second in 12:
+			var drag = Vector2(.5, -.2) if second % 4 == 2 else Vector2.ZERO
+			for tick in rate:
+				sim.step(1. / rate, drag, 1., style)
+		states.append([sim.scale_index, sim.eye, sim.orient, sim.velocity])
+	check(states[0] == states[1] and states[0] == states[2], "motion depends on frame rate")
+	print("Consistent trajectory at 30, 60 and 120 Hz in world ", style)
+
+
 func run():
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
+	game.update_view(1. / 60.)
+	var menu_eye = game.dive.eye
+	var menu_orientation = game.dive.orient
+	var menu_size = game.silhouette.size
 	game.menu("start")
+	check(game.dive.eye == menu_eye and game.dive.orient == menu_orientation, "jump on start")
+	game._process(1. / 60.)
+	check(game.silhouette.size.distance_to(menu_size) < 1., "jump in flyer size on start")
 	var pt = Vector2(150, 481)
 	game.touch(0, pt, true)
 	game.motion(0, pt + Vector2(70, -16))
@@ -91,6 +111,7 @@ func run():
 	check(game.dive.eye == here, "motion while paused")
 	game.menu("resume")
 	for style in 3:
+		compare_rates(game.dive, style)
 		for variant in 3:
 			probe_dive(game.dive, style, variant)
 		game.menu("home")

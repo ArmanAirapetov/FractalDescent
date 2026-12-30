@@ -10,7 +10,15 @@ const PALETTE = [
 	["360f32", "871444", "ff7658", "ffde43"],
 	["1d163d", "552597", "78a6ff", "fb59fc"]
 ]
+# Hysteresis is entirely inside the shared part of the two representations.
 const LIMIT = .061
+const EXIT = .204
+const SHARE = .074
+const FULL = .162
+var support = Vector4(0, 0, 0, -16)
+var returning = false
+var speed_distance = 0.0
+var pixel = .0018
 var mat = ShaderMaterial.new()
 var family = 0
 var eye = Vector3.ZERO
@@ -69,7 +77,10 @@ func begin(style: int, k: int):
 	depth = 0
 	travel = Vector3.ZERO
 	plane = Vector4(0, 0, 0, -16)
+	support = plane
+	returning = false
 	clearance = field()
+	speed_distance = clearance
 	mat.set_shader_parameter("family", family)
 	mat.set_shader_parameter("width", width)
 	mat.set_shader_parameter("shift", shift)
@@ -94,6 +105,9 @@ func field() -> float:
 	var d = plane.w
 	if depth >= 2:
 		d = maxf(d, carved(grand) * 9.)
+		# After pulling back, restore the exact coarse field over the overlap.
+		if returning:
+			d = lerpf(support.w, d, smoothstep(SHARE, FULL, clearance))
 	if depth >= 1:
 		d = maxf(d, carved(outer) * 3.)
 	var p = eye
@@ -115,19 +129,40 @@ func advance(delta: Vector3):
 	plane.w += Vector3(plane.x, plane.y, plane.z).dot(delta)
 
 
+# Transport the same tangent on both sides of a crossing. Filtering the normal
+# avoids instant switches between two faces at a corner. Its height at the
+# camera remains the actual signed distance.
+func update_support(dt: float):
+	if depth < 2:
+		support = plane
+		return
+	if returning:
+		if clearance < FULL:
+			return
+		returning = false
+	var h = carved(grand) * 9.
+	var n = Vector3(plane.x, plane.y, plane.z)
+	if h > plane.w:
+		var r = .0025
+		for axis in [Vector3.RIGHT, Vector3.UP, Vector3.BACK]:
+			n += (
+				axis
+				* ((carved(grand + axis * r) - carved(grand - axis * r)) / (2. * r) - n.dot(axis))
+			)
+	var prev = Vector3(support.x, support.y, support.z)
+	n = prev.lerp(n.limit_length(1.), 1. - exp(-dt * 13.))
+	support = Vector4(n.x, n.y, n.z, maxf(h, plane.w))
+
+
 func magnify():
 	history.append([eye, outer, grand, plane, travel, depth])
 	if history.size() > 96:
 		history.pop_front()
-	# The nearest two ancestors retain exact geometry. More distant features
-	# become a local supporting plane to avoid losing precision at large scales.
-	if depth >= 2 and carved(grand) * 9. > plane.w:
-		var step = .0005
-		var n = Vector3.ZERO
-		for axis in [Vector3.RIGHT, Vector3.UP, Vector3.BACK]:
-			n += axis * (carved(grand + axis * step) - carved(grand - axis * step)) / (2. * step)
-		plane = Vector4(n.x, n.y, n.z, carved(grand) * 9.)
+	plane = support
 	plane.w = maxf(-16., plane.w * 3.)
+	speed_distance *= 3.
+	support = plane
+	returning = false
 	travel = Vector3.ZERO
 	grand = outer
 	outer = eye
@@ -137,6 +172,9 @@ func magnify():
 
 
 func withdraw():
+	var inherited = plane
+	inherited.w /= 3.
+	speed_distance /= 3.
 	var snapshot = history.pop_back()
 	var delta = travel / 3.
 	eye = snapshot[0]
@@ -146,10 +184,20 @@ func withdraw():
 	travel = snapshot[4]
 	depth = snapshot[5]
 	advance(delta)
+	support = inherited
+	returning = true
+	clearance /= 3.
 	scale_index -= 1
 
 
 func step(dt: float, stick: Vector2, pace: float, hero: int):
+	# Integrate long frames and short frames using the same small steps.
+	var count = maxi(1, ceili(dt * 119.99))
+	for i in count:
+		integrate(dt / count, stick, pace, hero)
+
+
+func integrate(dt: float, stick: Vector2, pace: float, hero: int):
 	elapsed += dt
 	var motion = clampf(pace, .16, 2.7)
 	clock += dt * sqrt(motion)
@@ -162,26 +210,41 @@ func step(dt: float, stick: Vector2, pace: float, hero: int):
 	orient = (orient * Basis.from_euler(Vector3(angular.y, -angular.x, 0.) * dt)).orthonormalized()
 	velocity = velocity.lerp(-orient.z, 1. - exp(-dt * 3.1))
 	var step_size = minf(.26, dt * .89 * motion)
-	advance(velocity * clearance * step_size)
+	speed_distance = lerpf(speed_distance, clearance, 1. - exp(-dt * 8. * motion))
+	var delta = velocity * clampf(speed_distance, clearance * .8, clearance * 1.2) * step_size
+	advance(delta)
+	support.w += Vector3(support.x, support.y, support.z).dot(delta)
+	update_support(dt)
 	clearance = field()
 	if clearance < LIMIT:
 		magnify()
 		clearance = field()
-	elif clearance > .58 and not history.is_empty():
+	elif clearance > EXIT and not history.is_empty():
 		withdraw()
 		clearance = field()
 
 
 func draw(aspect: float, pace: float):
-	mat.set_shader_parameter("eye", eye)
+	# When crossing the threshold, both simulation states render in precisely
+	# the same coordinates. Detail, fog and pattern wavelengths follow distance.
+	var shared = clearance <= SHARE
+	var parent = plane
+	if shared:
+		parent = support
+		parent.w = maxf(-16., parent.w * 3.)
+	var distance = clearance * (3. if shared else 1.)
+	mat.set_shader_parameter("eye", wrap_cell(eye * 3. + shift) if shared else eye)
 	mat.set_shader_parameter("frame", orient * Basis(Vector3.BACK, bank))
 	mat.set_shader_parameter("aspect", aspect)
-	mat.set_shader_parameter("aperture", (.81 + .084 * (pace - 1.)) / maxf(1., aspect * .78))
-	mat.set_shader_parameter("clearance", clearance)
-	mat.set_shader_parameter("outer", outer)
-	mat.set_shader_parameter("grand", grand)
-	mat.set_shader_parameter("depth", depth)
-	mat.set_shader_parameter("plane", plane)
+	mat.set_shader_parameter("aperture", (.81 + .06 * (pace - 1.)) / maxf(1., aspect * .78))
+	mat.set_shader_parameter("clearance", distance)
+	mat.set_shader_parameter("outer", eye if shared else outer)
+	mat.set_shader_parameter("grand", outer if shared else grand)
+	mat.set_shader_parameter("depth", mini(2, depth + 1) if shared else depth)
+	mat.set_shader_parameter("plane", parent)
+	mat.set_shader_parameter("support", support)
+	mat.set_shader_parameter("coarse", smoothstep(SHARE, FULL, distance))
+	mat.set_shader_parameter("pixel", pixel)
 	mat.set_shader_parameter("drift", clock)
 	var step_id = int(clock / 22.)
 	var a = (family + step_id * 2) % 6

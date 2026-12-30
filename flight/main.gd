@@ -12,6 +12,12 @@ var return_mode = "home"
 var map_id = 0
 var hero_id = 0
 var hero: Hero
+var portrait = SubViewport.new()
+var silhouette = TextureRect.new()
+var launch = 1.
+var preview_seed = 0
+var aim = Vector2.ZERO
+var last_speed = 1.
 var cam = Camera3D.new()
 var ui: Control
 var root_seed: int
@@ -20,6 +26,7 @@ var page = 0
 var active: World
 var prev: World
 var previews = {}
+var ahead = {}
 var spawn_list: Array[int] = []
 var sky_mat = ShaderMaterial.new()
 var box = BoxMesh.new()
@@ -95,18 +102,48 @@ func _ready():
 					journal.append(item)
 	if OS.has_feature("web"):
 		quality = .67
+		get_window().size_changed.connect(resize_web)
 	default_quality = quality
 	get_viewport().scaling_3d_scale = quality
 	ui = Hud.new()
 	ui.game = self
 	var layer = CanvasLayer.new()
 	add_child(layer)
+	# The avatar has independent supersampling. A mobile resolution change
+	# in the fractal cannot turn a glove, helmet or feather into a single pixel.
+	portrait.size = Vector2i(416, 416)
+	portrait.own_world_3d = true
+	portrait.transparent_bg = true
+	portrait.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(portrait)
+	var portrait_camera = Camera3D.new()
+	portrait_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	portrait_camera.size = 3.78
+	portrait_camera.position.z = 4.
+	portrait.add_child(portrait_camera)
+	layer.add_child(silhouette)
+	silhouette.texture = portrait.get_texture()
+	silhouette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	silhouette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	silhouette.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	silhouette.material = ShaderMaterial.new()
+	silhouette.material.shader = preload("res://silhouette.gdshader")
 	layer.add_child(ui)
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	reset_hero()
 	new_world(3157817, map_id, 0)
-	setup_dive(3157817)
+	preview_world()
 	last_perf = Time.get_ticks_msec()
+
+
+func preview_world():
+	preview_seed = randi_range(1, 2147483646)
+	setup_dive(preview_seed)
+	launch = 0.
+	flip = 1.
+	brake = 0.
+	pace = 1.
+	aim = Vector2.ZERO
 
 
 func setup_dive(k: int):
@@ -117,12 +154,31 @@ func setup_dive(k: int):
 	field_quad.material_override = dive.mat
 	dive.begin(map_id, k)
 	spawn_list.clear()
-	quality = .38 if OS.has_feature("android") else .72
+	quality = .41 if OS.has_feature("android") else .82
 	if OS.has_feature("web"):
-		quality = .54
+		quality = web_quality()
 	apply_quality()
 	hidden_hud = 0.
 	cam.transform = Transform3D.IDENTITY
+	last_speed = 1.
+	aim = Vector2.ZERO
+	samples.clear()
+	misses = 0
+	fps30 = false
+	Engine.max_fps = 60
+
+
+func web_quality() -> float:
+	# A wide window would otherwise multiply the number of traced rays on resize.
+	var pixels = get_window().size
+	return clampf(sqrt(110000. / maxf(1., pixels.x * pixels.y)), .22, .54)
+
+
+func resize_web():
+	if not diving:
+		return
+	quality = web_quality()
+	apply_quality()
 	samples.clear()
 	misses = 0
 	fps30 = false
@@ -148,7 +204,7 @@ func reset_hero():
 	if hero:
 		hero.queue_free()
 	hero = Hero.new()
-	add_child(hero)
+	portrait.add_child(hero)
 	hero.build(hero_id)
 
 
@@ -158,6 +214,7 @@ func new_world(k: int, s: int, d: int):
 			c.queue_free()
 	prev = null
 	previews.clear()
+	ahead.clear()
 	active = World.new()
 	active.setup(k, s, d, box, gem)
 	add_child(active)
@@ -189,17 +246,20 @@ func store_entry():
 	}
 
 
-func spawn_branch(i: int):
-	if previews.has(i):
-		return
+func branch(parent: World, i: int) -> World:
 	var room = World.new()
-	var gate = active.portals[i]
+	var gate = parent.portals[i]
 	var ratio = World.HIDDEN if i == 3 else World.REDUCTION
-	room.setup(active.children_keys[i], active.styles[i], active.level + 1, box, gem)
-	room.position = Vector3(gate.x, gate.y, -World.LENGTH)
-	room.scale = Vector3.ONE * ratio
+	room.setup(parent.children_keys[i], parent.styles[i], parent.level + 1, box, gem)
+	room.position = parent.transform * Vector3(gate.x, gate.y, -World.LENGTH)
+	room.scale = parent.scale * ratio
 	add_child(room)
-	previews[i] = room
+	return room
+
+
+func spawn_branch(i: int):
+	if not previews.has(i):
+		previews[i] = branch(active, i)
 
 
 func enter_gate():
@@ -218,7 +278,12 @@ func enter_gate():
 	for j in previews:
 		if j != idx:
 			previews[j].queue_free()
-	previews.clear()
+	# Rooms visible through the selected gate follow the same change of basis.
+	previews = ahead
+	ahead = {}
+	for room in previews.values():
+		room.position = (room.position - offset) / ratio
+		room.scale /= ratio
 	pos = (pos - active.portals[idx]) / ratio
 	dist = (dist - World.LENGTH) / ratio
 	active = target
@@ -304,7 +369,9 @@ func motion(id: int, at: Vector2):
 		dragging = true
 		did_steer = true
 	if dragging:
-		stick = (Vector2(diff.x, -diff.y) / 74.).limit_length(1.)
+		# Ramp steering in from the thumb dead zone.
+		var magnitude = clampf((diff.length() - 8.) / 74., 0., 1.)
+		stick = Vector2(diff.x, -diff.y).normalized() * magnitude * (.65 + .35 * magnitude)
 
 
 func _input(e):
@@ -357,15 +424,17 @@ func menu(action: String):
 	match action:
 		"world+", "world-":
 			map_id = posmod(map_id + (1 if action == "world+" else -1), 3)
-			setup_dive(3157817 + map_id)
+			preview_world()
 		"hero+", "hero-":
 			hero_id = posmod(hero_id + (1 if action == "hero+" else -1), 3)
 			reset_hero()
 		"start", "expedition":
 			root_seed = randi_range(1, 2147483646)
 			if action == "start":
-				time = 0.
-				setup_dive(root_seed)
+				root_seed = preview_seed
+				launch = 0.
+				samples.clear()
+				hidden_hud = 0.
 				run_time = 0.
 				flip = 1.
 				burst = 0.
@@ -385,7 +454,7 @@ func menu(action: String):
 			mode = "flight"
 		"home":
 			mode = "home"
-			setup_dive(3157817 + map_id)
+			preview_world()
 		"journal", "guide":
 			return_mode = mode
 			mode = action
@@ -420,14 +489,21 @@ func flight(dt: float):
 			print("BRAKE")
 	var keys = Input.get_vector("ui_left", "ui_right", "ui_down", "ui_up")
 	var turn = stick if keys == Vector2.ZERO else keys
-	brake = move_toward(brake, 1. if slowing or Input.is_key_pressed(KEY_SHIFT) else 0., dt * 5.8)
+	brake = move_toward(brake, 1. if slowing or Input.is_key_pressed(KEY_SHIFT) else 0., dt * 4.4)
 	flip = minf(1., flip + dt / .88)
 	burst = maxf(0., burst - dt)
-	var boost = 1. + smoothstep(0., .55, burst) * (1.45 if hero_id == 1 else 1.)
-	pace = lerpf(pace, lerpf(boost, .29, brake), 1. - exp(-dt * 8.))
+	var impulse = smoothstep(0., .7, burst) * (1. - smoothstep(.88, 1.16, burst))
+	var boost = 1. + impulse * (1.45 if hero_id == 1 else 1.)
+	pace = lerpf(pace, lerpf(boost, .29, smoothstep(0., 1., brake)), 1. - exp(-dt * 7.))
 	if diving:
 		hidden_hud += dt
-		dive.step(dt, turn, pace * [1., 1.09, .93][hero_id], hero_id)
+		launch = minf(1., launch + dt / 1.12)
+		dive.step(
+			dt,
+			turn,
+			pace * [1., 1.09, .93][hero_id] * lerpf(.21, 1., smoothstep(0., 1., launch)),
+			hero_id
+		)
 		return
 	var normal_speed = TUNE_SPEED[hero_id]
 	velocity = velocity.lerp(
@@ -464,7 +540,7 @@ func flight(dt: float):
 		if old < 15. and dist >= 15. and r < 1.78:
 			active.awake = true
 			spawn_list.push_front(3)
-			flash = 1.
+			flash = .55
 			message("Awakened   ·   Gold passage open", 2.65)
 			print("AWAKEN ", active.site_name)
 	if dist >= World.LENGTH:
@@ -474,46 +550,54 @@ func flight(dt: float):
 		prev = null
 
 
+func place_flyer(center: Vector2, diameter: float, steer: Vector2, dt: float):
+	aim = aim.lerp(steer, 1. - exp(-dt * 9.))
+	last_speed = lerpf(last_speed, pace, 1. - exp(-dt * 4.6))
+	diameter *= 1.15 if hero_id == 1 else 1.
+	diameter *= 1. - .085 * (last_speed - 1.)
+	silhouette.size = Vector2.ONE * diameter
+	silhouette.position = center - silhouette.size * .5
+	hero.pose(time, aim, brake, flip)
+
+
 func update_view(dt: float):
-	var home = mode == "home" or (mode in ["journal", "guide"] and return_mode == "home")
+	var home = mode == "home"
+	var viewport_size = get_viewport().get_visible_rect().size
 	if diving:
 		if home:
 			dive.step(dt * .21, Vector2.ZERO, 1., hero_id)
-		dive.draw(get_viewport().get_visible_rect().size.aspect(), pace)
-		var turn = dive.angular * .55
-		cam.fov = 72.
-		hero.position = Vector3(-turn.x * .35, -.23 + turn.y * .25, -4.15)
-		hero.scale = Vector3.ONE * (.395 if home else .169)
-		hero.pose(time, turn, brake, flip)
-		if home:
-			hero.position.y = .1 * sin(time * 1.25)
-			hero.rotation.z += sin(time * .86) * .14
+		var pixels = get_window().size.y * quality
+		dive.pixel = clampf(1.16 / maxf(1., pixels), .00091, .004)
+		dive.draw(viewport_size.aspect(), pace)
+		var turn = dive.angular * .60
+		var progress = smoothstep(0., 1., launch)
+		var anchor = viewport_size * .5
+		anchor.y += lerpf(sin(time * 1.25) * 10., 38., progress)
+		anchor += Vector2(-turn.x * 30., -turn.y * 17.)
+		place_flyer(anchor, lerpf(minf(292., viewport_size.x * .74), 101., progress), turn, dt)
+		hero.rotation.z += sin(time * .86) * .16 * (1. - progress)
 		return
 	var steer = velocity / TURN_RATE[hero_id]
-	var tilt = sin(time * .34) * .095 if home else 0.
-	var center = Vector2(sin(time * .22) * 1.1, cos(time * .34) * .5) if home else pos
-	var z = -dist if not home else -2.7 + sin(time * .26) * 1.1
-	var follow = Vector3(center.x, center.y, z)
+	var follow = Vector3(pos.x, pos.y, -dist)
 	cam.position = follow + Vector3(-steer.x * .38, .29 - steer.y * .3, 4.15) * local_scale
-	cam.rotation.z = tilt - steer.x * .115
-	cam.fov = lerpf(cam.fov, 76. + (pace - 1.) * 7., 1. - exp(-dt * 5.))
-	hero.position = follow
-	hero.scale = Vector3.ONE * local_scale * (.497 if home else .254)
-	hero.pose(time, steer, brake, flip)
-	if home:
-		hero.position.y += sin(time * 1.42) * .1 + .21
-		hero.rotation.z = sin(time * .91) * .16
+	cam.rotation.z = -steer.x * .115
+	cam.fov = lerpf(cam.fov, 76. + (pace - 1.) * 6., 1. - exp(-dt * 4.4))
+	place_flyer(cam.unproject_position(follow), 119., steer, dt)
 	var haze: Vector3 = active.haze_color
+	if next_gate >= 0 and previews.has(next_gate):
+		haze = haze.lerp(
+			previews[next_gate].haze_color, smoothstep(World.LENGTH - 7., World.LENGTH, dist)
+		)
 	sky_mat.set_shader_parameter("tint", haze)
-	active.material.set_shader_parameter("distance_unit", local_scale)
+	active.project_view(local_scale)
 	if prev:
-		prev.material.set_shader_parameter("distance_unit", local_scale)
-	if active.shrine:
-		active.shrine.visible = dist < 16.5
+		prev.project_view(local_scale)
+	for room in ahead.values():
+		room.project_view(local_scale)
 	for index in previews:
 		var room: World = previews[index]
 		room.visible = next_gate < 0 or next_gate == index or dist < World.LENGTH - 3.
-		room.material.set_shader_parameter("distance_unit", local_scale)
+		room.project_view(local_scale)
 
 
 func perf():
@@ -565,14 +649,18 @@ func perf():
 
 func _process(delta):
 	var dt = minf(delta, .075)
-	if spawn_list.size() > 0 and Engine.get_process_frames() % 3 == 0:
-		spawn_branch(spawn_list.pop_front())
+	if not diving and mode == "flight" and Engine.get_process_frames() % 3 == 0:
+		if not spawn_list.is_empty():
+			spawn_branch(spawn_list.pop_front())
+		elif next_gate >= 0 and previews.has(next_gate) and ahead.size() < 3:
+			var i = ahead.size()
+			ahead[i] = branch(previews[next_gate], i)
 	if mode == "home" or mode == "flight":
 		time += dt
 		if mode == "flight":
 			flight(dt)
 		if not diving:
-			active.move_site(dt)
+			active.move_site(dt, dist)
 		update_view(dt)
 		flash = maxf(0., flash - dt * 1.7)
 		notice_time = maxf(0., notice_time - dt)

@@ -6,6 +6,9 @@ uniform vec3 glint;
 uniform vec3 mist;
 uniform float kind;
 uniform float distance_unit = 1.;
+uniform vec3 room_origin;
+uniform float room_scale = 1.;
+uniform float dissolve = 0.;
 uniform float growth = 0.;
 varying vec3 n;
 varying vec3 p;
@@ -16,10 +19,10 @@ void vertex(){
  code=INSTANCE_CUSTOM;
  p=VERTEX;
  if(code.w>0.5){
-  VERTEX *= 1.0+growth*0.18;
+  VERTEX *= (1.0+growth*0.18)*(1.-dissolve);
  }
  n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
- vec3 world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+ vec3 world=((MODEL_MATRIX*vec4(VERTEX,1.)).xyz-room_origin)/room_scale;
  caustic = .5+.25*sin(world.x*.8+world.z*.54+sin(world.y*1.47))+.25*sin(world.y*.42-world.z*.33+TIME*.33);
  depth = -(MODELVIEW_MATRIX * vec4(VERTEX,1.)).z;
 }
