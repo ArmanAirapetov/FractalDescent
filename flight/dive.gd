@@ -2,13 +2,13 @@ extends RefCounted
 # Camera-centred coordinates. A change of basis magnifies ALL the space in
 # front of the player, even the part of a wall between two obvious openings.
 const REEF = preload("res://reef.gdshader")
+const STYLES = ["Lumina", "Iridescence", "Monolith"]
+const SUN = Vector3(-2., 3., 1.)
+# Sky, mineral, light and accent stay in the same family throughout a flight.
 const PALETTE = [
-	["073942", "034c41", "41ffa2", "ffc438"],
-	["381733", "8f2719", "ff9a34", "fff09b"],
-	["211743", "3641a7", "c581ff", "51ffee"],
-	["032337", "064987", "21dfc4", "d0ff67"],
-	["360f32", "871444", "ff7658", "ffde43"],
-	["1d163d", "552597", "78a6ff", "fb59fc"]
+	["0a2141", "06645d", "39f8bf", "ffbd46"],
+	["36132f", "a52946", "ff7960", "ffd19c"],
+	["171747", "4c36a0", "bf91ff", "68f6ff"]
 ]
 # Hysteresis is entirely inside the shared part of the two representations.
 const LIMIT = .061
@@ -20,7 +20,15 @@ var returning = false
 var speed_distance = 0.0
 var pixel = .0018
 var mat = ShaderMaterial.new()
+var visual_style: int = 0:
+	set(value):
+		visual_style = value
+		mat.set_shader_parameter("visual_style", value)
 var family = 0
+var exposure = 1.
+var sunlight = Vector3.ZERO
+var reflection = Vector3.ZERO
+var accent = Vector3.ZERO
 var eye = Vector3.ZERO
 var orient = Basis.IDENTITY
 var velocity = Vector3.FORWARD
@@ -51,8 +59,8 @@ static func wrap_cell(p: Vector3) -> Vector3:
 	return p - (p * .5).round() * 2.
 
 
-func begin(style: int, k: int):
-	family = style
+func begin(world: int, k: int):
+	family = world
 	world_seed = k
 	noise.seed = k
 	phase = noise.randf_range(0., TAU)
@@ -81,6 +89,16 @@ func begin(style: int, k: int):
 	returning = false
 	clearance = field()
 	speed_distance = clearance
+	exposure = 1.
+	for i in 4:
+		var c = Color(PALETTE[family][i])
+		var tint = Vector3(c.r, c.g, c.b)
+		mat.set_shader_parameter(["sky", "body", "lit", "ember"][i], tint)
+		if i == 2:
+			reflection = tint
+		elif i == 3:
+			accent = tint
+	mat.set_shader_parameter("key", SUN.normalized())
 	mat.set_shader_parameter("family", family)
 	mat.set_shader_parameter("width", width)
 	mat.set_shader_parameter("shift", shift)
@@ -101,16 +119,17 @@ func carved(p: Vector3) -> float:
 	)
 
 
-func field() -> float:
-	var d = plane.w
+func field(offset = Vector3.ZERO) -> float:
+	var d = plane.w + Vector3(plane.x, plane.y, plane.z).dot(offset)
 	if depth >= 2:
-		d = maxf(d, carved(grand) * 9.)
+		d = maxf(d, carved(grand + offset / 9.) * 9.)
 		# After pulling back, restore the exact coarse field over the overlap.
 		if returning:
-			d = lerpf(support.w, d, smoothstep(SHARE, FULL, clearance))
+			var inherited = support.w + Vector3(support.x, support.y, support.z).dot(offset)
+			d = lerpf(inherited, d, smoothstep(SHARE, FULL, clearance))
 	if depth >= 1:
-		d = maxf(d, carved(outer) * 3.)
-	var p = eye
+		d = maxf(d, carved(outer + offset / 3.) * 3.)
+	var p = eye + offset
 	var unit = 1.
 	for i in 6:
 		d = maxf(d, unit * carved(p))
@@ -195,6 +214,14 @@ func step(dt: float, stick: Vector2, pace: float, hero: int):
 	var count = maxi(1, ceili(dt * 119.99))
 	for i in count:
 		integrate(dt / count, stick, pace, hero)
+	# Meter the space ahead and its opening to the light without GPU readback.
+	# A slow response keeps the exposure steady over tiny pores and rebases.
+	var ahead = -orient.z * clearance * 1.5
+	var light = SUN.normalized()
+	var opening = field(ahead + light * clearance) / clearance
+	var facing = maxf(0., -orient.z.dot(light))
+	var target = 1.23 - .35 * smoothstep(.05, 1.6, opening) - .24 * facing
+	exposure = lerpf(exposure, target, 1. - exp(-dt * 1.6))
 
 
 func integrate(dt: float, stick: Vector2, pace: float, hero: int):
@@ -234,7 +261,10 @@ func draw(aspect: float, pace: float):
 		parent.w = maxf(-16., parent.w * 3.)
 	var distance = clearance * (3. if shared else 1.)
 	mat.set_shader_parameter("eye", wrap_cell(eye * 3. + shift) if shared else eye)
-	mat.set_shader_parameter("frame", orient * Basis(Vector3.BACK, bank))
+	var frame = orient * Basis(Vector3.BACK, bank)
+	sunlight = frame.transposed() * SUN.normalized()
+	mat.set_shader_parameter("frame", frame)
+	mat.set_shader_parameter("exposure", exposure)
 	mat.set_shader_parameter("aspect", aspect)
 	mat.set_shader_parameter("aperture", (.81 + .06 * (pace - 1.)) / maxf(1., aspect * .78))
 	mat.set_shader_parameter("clearance", distance)
@@ -246,10 +276,3 @@ func draw(aspect: float, pace: float):
 	mat.set_shader_parameter("coarse", smoothstep(SHARE, FULL, distance))
 	mat.set_shader_parameter("pixel", pixel)
 	mat.set_shader_parameter("drift", clock)
-	var step_id = int(clock / 22.)
-	var a = (family + step_id * 2) % 6
-	var b = (a + 2) % 6
-	var k = smoothstep(.08, .98, fmod(clock / 22., 1.))
-	for i in 4:
-		var c = Color(PALETTE[a][i]).lerp(Color(PALETTE[b][i]), k)
-		mat.set_shader_parameter(["sky", "body", "lit", "ember"][i], Vector3(c.r, c.g, c.b))

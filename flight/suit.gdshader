@@ -4,6 +4,11 @@ uniform float wave;
 uniform float flex;
 uniform float fold;
 uniform bool aquatic;
+uniform bool in_dive;
+uniform vec3 sunlight;
+uniform vec3 reflection;
+uniform vec3 accent;
+uniform int visual_style;
 varying vec3 pigment;
 varying float glow;
 
@@ -33,5 +38,20 @@ void fragment(){
  vec3 lit=pigment*(fill+diffuse*vec3(.76,.7,.61));
  lit+=vec3(.64,.87,1.)*(edge*.42+spec*.57);
  lit+=vec3(1.,.61,.26)*(.36*max(0.,-n.y)*edge);
- ALBEDO=mix(lit,pigment*1.21,glow);
+ vec3 color=mix(lit,pigment*1.21,glow);
+ if(in_dive){
+  // The portrait camera stays fixed. The world's sun rotates into its frame.
+  vec3 ray=reflect(-VIEW,n);
+  float streak=pow(max(dot(ray,sunlight),0.),16.);
+  float facing=.5+.5*dot(n,sunlight);
+  vec3 env=mix(reflection,accent,smoothstep(.24,.87,ray.y));
+  if(visual_style==1) env=mix(env,.58+.42*cos(6.*ray.x+vec3(0.,2.1,4.2)),.47);
+  if(visual_style==2) env=mix(env,vec3(1.,.91,.76),.36);
+  vec3 rim=mix(env,vec3(1.),.57);
+  color=color*(.73+.25*facing)+env*(.045+.14*facing);
+  color+=rim*(.80*streak+edge*(.58+.42*facing));
+  vec3 peak=max(color-.73,vec3(0.));
+  color=min(color,vec3(.73))+.27*peak/(.27+peak);
+ }
+ ALBEDO=color;
 }

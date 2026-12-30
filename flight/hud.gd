@@ -100,6 +100,13 @@ func icon(kind: String, p: Vector2, col: Color):
 		"pause":
 			for s in [-1, 1]:
 				line(p + Vector2(4 * s, -8), p + Vector2(4 * s, 8), col, 3.)
+		"resume":
+			draw_colored_polygon(
+				PackedVector2Array([p + Vector2(-5, -9), p + Vector2(9, 0), p + Vector2(-5, 9)]),
+				col
+			)
+		"options":
+			chevron(x, y, -1, col)
 		"back":
 			for s in [-1, 1]:
 				line(p + Vector2(7 * s, -7), p + Vector2(-7 * s, 7), col)
@@ -148,12 +155,35 @@ func cta(id, text, y, solid = true):
 
 
 func pick(id, t, val, y):
-	buttons[id + "-"] = Rect2(left, y, 55, 68)
-	buttons[id + "+"] = Rect2(left + 55, y, w - 55, 68)
-	chevron(left + 25, y + 33, -1)
-	chevron(left + w - 25, y + 33, 1)
-	label(t, cx, y + 23, 11, GREY, 1)
-	label(val, cx, y + 50, 20, WHITE, 1)
+	buttons[id + "-"] = Rect2(left, y, 55, 59)
+	buttons[id + "+"] = Rect2(left + 55, y, w - 55, 59)
+	chevron(left + 25, y + 29, -1)
+	chevron(left + w - 25, y + 29, 1)
+	label(t, cx, y + 19, 11, GREY, 1)
+	label(val, cx, y + 44, 20, WHITE, 1)
+
+
+func style_switch(y):
+	var width = (w - 20.) / 3.
+	var px = mini(16, int(width / 6.25))
+	for i in game.dive.STYLES.size():
+		var rect = Rect2(left + 10 + width * i, y, width, 46)
+		buttons["style" + str(i)] = rect
+		var chosen = i == game.dive.visual_style
+		if chosen:
+			box(rect.grow(-1), Color("194341"), MINT, 13)
+		label(game.dive.STYLES[i], rect.get_center().x, y + 28, px, MINT if chosen else WHITE, 1)
+
+
+func compare():
+	if not game.compare_controls:
+		return
+	icon_button("options", left + 20, 61)
+	icon_button("resume", left + w - 20, 61)
+	# Keep the scene at full brightness. Tapping the scene hides even this bar.
+	box(Rect2(left, 766, w, 96), Color("061520ed"), Color("c2fff643"), 20)
+	label("Tap scene to hide controls", cx, 793, 14, GREY, 1, false)
+	style_switch(804)
 
 
 func home():
@@ -171,10 +201,13 @@ func home():
 	)
 	label("F R A C T A L", cx, 157, 30, MINT, 1)
 	label("DESCENT", cx, 224, mini(73, int(w / 4.57)), WHITE, 1)
-	box(Rect2(left, 606, w, 144), Color("091c25dd"), Color("b4e9dc38"), 20)
-	pick("world", "W O R L D", game.MAPS[game.map_id], 609)
-	line(Vector2(left + 44, 678), Vector2(left + w - 44, 678), Color("bde7ef2c"), 1)
-	pick("hero", "F L Y E R", game.HEROES[game.hero_id], 679)
+	box(Rect2(left, 540, w, 210), Color("071923ef"), Color("b4e9dc38"), 20)
+	pick("world", "W O R L D", game.MAPS[game.map_id], 544)
+	pick("hero", "F L Y E R", game.HEROES[game.hero_id], 604)
+	for y in [603, 663]:
+		line(Vector2(left + 44, y), Vector2(left + w - 44, y), Color("bde7ef2c"), 1)
+	label("Visual style", cx, 684, 13, GREY, 1)
+	style_switch(693)
 	cta("start", "Free flight", 763)
 	buttons["expedition"] = Rect2(left, 831, w, 53)
 	label("Landmark expedition", cx, 862, 16, WHITE, 1, false)
@@ -234,6 +267,9 @@ func _draw():
 	if game.mode == "flight":
 		flight()
 		return
+	if game.mode == "compare":
+		compare()
+		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color("020f18ef"))
 	if game.mode == "pause":
 		label(
@@ -255,8 +291,10 @@ func _draw():
 			false
 		)
 		cta("resume", "Resume flight", 348)
-		cta("journal", "Discovery journal", 430, false)
-		cta("guide", "How to fly", 512, false)
+		if game.diving:
+			cta("compare", "Compare styles", 430, false)
+		cta("journal", "Discovery journal", 512 if game.diving else 430, false)
+		cta("guide", "How to fly", 594 if game.diving else 512, false)
 		cta("home", "End flight", 698, false)
 		return
 	icon_button("back", left + w - 20, 61)

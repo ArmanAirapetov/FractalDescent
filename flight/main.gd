@@ -5,9 +5,11 @@ const Hud = preload("res://hud.gd")
 const MAPS = ["Living Architecture", "Organic Abyss", "Geometric Labyrinth"]
 const HEROES = ["Winged Explorer", "Freefall Figure", "Alien Manta"]
 const BOOK = "user://landmarks_v1.json"
+const SETTINGS = "user://visuals.cfg"
 const TUNE_SPEED = [5.85, 6.25, 5.55]
 const TURN_RATE = [7.7, 7.3, 8.4]
 var mode = "home"
+var compare_controls = true
 var return_mode = "home"
 var map_id = 0
 var hero_id = 0
@@ -103,6 +105,11 @@ func _ready():
 	if OS.has_feature("web"):
 		quality = .67
 		get_window().size_changed.connect(resize_web)
+	var config = ConfigFile.new()
+	if config.load(SETTINGS) == OK:
+		var saved = config.get_value("flight", "visual_style", 0)
+		if saved is int and saved >= 0 and saved < dive.STYLES.size():
+			dive.visual_style = saved
 	default_quality = quality
 	get_viewport().scaling_3d_scale = quality
 	ui = Hud.new()
@@ -154,7 +161,10 @@ func setup_dive(k: int):
 	field_quad.material_override = dive.mat
 	dive.begin(map_id, k)
 	spawn_list.clear()
-	quality = .41 if OS.has_feature("android") else .82
+	quality = .82
+	if OS.has_feature("android"):
+		# The rounded cuts in Organic Abyss evaluate two lengths per octave.
+		quality = .36 if map_id == 1 else .41
 	if OS.has_feature("web"):
 		quality = web_quality()
 	apply_quality()
@@ -179,6 +189,8 @@ func resize_web():
 		return
 	quality = web_quality()
 	apply_quality()
+	if mode != "flight" and mode != "home":
+		update_view(0.)
 	samples.clear()
 	misses = 0
 	fps30 = false
@@ -191,6 +203,7 @@ func apply_quality():
 
 func expedition():
 	diving = false
+	hero.material.set_shader_parameter("in_dive", false)
 	field_quad.material_override = sky_mat
 	quality = default_quality
 	apply_quality()
@@ -206,6 +219,36 @@ func reset_hero():
 	hero = Hero.new()
 	portrait.add_child(hero)
 	hero.build(hero_id)
+
+
+func light_flyer():
+	hero.material.set_shader_parameter("in_dive", true)
+	hero.material.set_shader_parameter("sunlight", dive.sunlight)
+	hero.material.set_shader_parameter("reflection", dive.reflection)
+	hero.material.set_shader_parameter("accent", dive.accent)
+	hero.material.set_shader_parameter("visual_style", dive.visual_style)
+
+
+# Change only material uniforms, even while steering or halfway through a flip.
+func select_style(index: int):
+	if not diving or mode not in ["home", "flight", "pause", "compare"]:
+		return
+	if index < 0 or index >= dive.STYLES.size():
+		return
+	if mode == "pause":
+		menu("compare")
+	if dive.visual_style != index:
+		dive.visual_style = index
+		light_flyer()
+		# Keep performance windows specific to one material.
+		samples.clear()
+		last_perf = Time.get_ticks_msec()
+		var config = ConfigFile.new()
+		config.set_value("flight", "visual_style", index)
+		if config.save(SETTINGS) != OK:
+			push_warning("Visual style saved for this session only")
+		print("VISUAL ", dive.STYLES[index])
+	ui.queue_redraw()
 
 
 func new_world(k: int, s: int, d: int):
@@ -341,6 +384,9 @@ func touch(id: int, at: Vector2, down: bool):
 		var action = ui.hit(at)
 		if action != "":
 			menu(action)
+		elif mode == "compare":
+			compare_controls = not compare_controls
+			ui.queue_redraw()
 		elif mode == "flight":
 			hand = id
 			origin = at
@@ -385,12 +431,14 @@ func _input(e):
 		motion(99, e.position)
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
+			KEY_1, KEY_2, KEY_3:
+				select_style(e.keycode - KEY_1)
 			KEY_ESCAPE, KEY_P:
 				back()
 			KEY_SPACE, KEY_ENTER:
 				if mode == "home":
 					menu("start")
-				elif mode == "pause":
+				elif mode == "pause" or mode == "compare":
 					menu("resume")
 				elif mode == "flight":
 					touch(100, Vector2(170, 490), true)
@@ -410,6 +458,8 @@ func _notification(what):
 func back():
 	if mode == "flight":
 		menu("pause")
+	elif mode == "compare":
+		menu("pause")
 	elif mode == "pause":
 		menu("resume")
 	elif mode == "home":
@@ -420,6 +470,9 @@ func back():
 
 
 func menu(action: String):
+	if action.begins_with("style"):
+		select_style(action.substr(5).to_int())
+		return
 	cancel_touch()
 	match action:
 		"world+", "world-":
@@ -448,8 +501,12 @@ func menu(action: String):
 				new_world(root_seed, map_id, 0)
 			mode = "flight"
 			print("FLIGHT seed=", root_seed, " style=", map_id, " suit=", hero_id)
-		"pause":
+		"pause", "options":
 			mode = "pause"
+		"compare":
+			if diving and mode == "pause":
+				mode = "compare"
+				compare_controls = true
 		"resume":
 			mode = "flight"
 		"home":
@@ -569,6 +626,7 @@ func update_view(dt: float):
 		var pixels = get_window().size.y * quality
 		dive.pixel = clampf(1.16 / maxf(1., pixels), .00091, .004)
 		dive.draw(viewport_size.aspect(), pace)
+		light_flyer()
 		var turn = dive.angular * .60
 		var progress = smoothstep(0., 1., launch)
 		var anchor = viewport_size * .5
@@ -602,7 +660,10 @@ func update_view(dt: float):
 
 func perf():
 	var now = Time.get_ticks_msec()
-	if last_stamp and mode == "flight":
+	if mode != "flight":
+		last_stamp = 0
+		return
+	if last_stamp:
 		samples.append(float(now - last_stamp))
 	last_stamp = now
 	if now - last_perf < 3000:
@@ -625,6 +686,8 @@ func perf():
 		samples.back(),
 		" scale=",
 		quality,
+		" visual=",
+		dive.STYLES[dive.visual_style] if diving else "Expedition",
 		" zoom=",
 		dive.scale_index if diving else 0,
 		" objects=",
@@ -633,7 +696,10 @@ func perf():
 		int(OS.get_static_memory_usage() / 1048576.)
 	)
 	samples.clear()
-	if fps < 51 and not fps30:
+	if diving and OS.has_feature("android") and fps >= 51 and fps < 57 and quality > .23:
+		quality = maxf(.22, quality - .03)
+		apply_quality()
+	elif fps < 51 and not fps30:
 		var floor_quality = .22 if diving else .52
 		if quality > floor_quality + .01:
 			quality = maxf(floor_quality, quality - (.05 if diving else .09))

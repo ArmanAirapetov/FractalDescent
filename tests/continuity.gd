@@ -47,7 +47,9 @@ func run():
 	var total = 0.
 	var reverse = 0
 	var overlap = 0
-	for family in 3:
+	for combination in 9:
+		var family = combination % 3
+		sim.visual_style = int(combination / 3)
 		sim.begin(family, 3157817 + family)
 		var count = 0
 		var backs = 0
@@ -97,7 +99,9 @@ func run():
 			if mean > 1.5 or fraction > 2.0:
 				failures += 1
 			print(
-				"PAIR family=",
+				"PAIR visual=",
+				sim.STYLES[sim.visual_style],
+				" family=",
 				family,
 				" layer=",
 				sim.scale_index,
@@ -126,4 +130,4 @@ func run():
 		" failures=",
 		failures
 	)
-	quit(1 if failures or results.size() != 42 or reverse != 9 or overlap != 12 else 0)
+	quit(1 if failures or results.size() != 126 or reverse != 27 or overlap != 36 else 0)

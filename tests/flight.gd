@@ -17,6 +17,9 @@ func _initialize():
 func probe_dive(sim, style: int, variant: int):
 	var key = 3157817 + variant
 	sim.begin(style, key)
+	var palette = []
+	for name in ["sky", "body", "lit", "ember"]:
+		palette.append(sim.mat.get_shader_parameter(name))
 	# Fly straight at a flat face, an arbitrary far corner, or a normal start.
 	if variant == 0:
 		sim.orient = Basis.looking_at(Vector3(.85, .52, .2).normalized(), Vector3.UP)
@@ -35,6 +38,11 @@ func probe_dive(sim, style: int, variant: int):
 		if variant == 2 and tick % 522 < 80:
 			steering = Vector2.from_angle(tick * .021) * .7
 		sim.step(1. / 30., steering, 1., style)
+		if tick % 300 == 0:
+			sim.draw(.45, 1.)
+			for i in 4:
+				var channel = ["sky", "body", "lit", "ember"][i]
+				check(sim.mat.get_shader_parameter(channel) == palette[i], "palette drift")
 		var world_step = sim.clearance * pow(3., prior - sim.scale_index) / prev
 		check(world_step > .944 and world_step < 1.06, "distance discontinuity on change of cell")
 		check(sim.eye.is_finite() and sim.clearance > .0001, "invalid state")
@@ -63,15 +71,64 @@ func probe_dive(sim, style: int, variant: int):
 
 func compare_rates(sim, style: int):
 	var states = []
+	var initial_style = sim.visual_style
 	for rate in [30, 60, 120]:
+		sim.visual_style = initial_style
 		sim.begin(style, 3157817 + style)
 		for second in 12:
+			# The 30 Hz reference keeps a single style throughout the flight.
+			if rate != 30:
+				sim.visual_style = second % 3
+				sim.draw(.45, 1.)
 			var drag = Vector2(.5, -.2) if second % 4 == 2 else Vector2.ZERO
 			for tick in rate:
 				sim.step(1. / rate, drag, 1., style)
 		states.append([sim.scale_index, sim.eye, sim.orient, sim.velocity])
-	check(states[0] == states[1] and states[0] == states[2], "motion depends on frame rate")
-	print("Consistent trajectory at 30, 60 and 120 Hz in world ", style)
+	sim.visual_style = initial_style
+	check(states[0] == states[1] and states[0] == states[2], "motion depends on style or rate")
+	print("Identical trajectory across styles at 30, 60 and 120 Hz in world ", style)
+
+
+func flight_state(game):
+	var sim = game.dive
+	return [
+		sim.world_seed, sim.family, sim.shift, sim.phase, sim.width, sim.noise.state,
+		sim.eye, sim.orient, sim.angular, sim.velocity, sim.bank, sim.scale_index,
+		sim.clearance, sim.speed_distance, sim.clock, sim.elapsed, sim.exposure,
+		sim.history.duplicate(true), game.run_time, game.time, game.launch, game.flip,
+		game.burst, game.brake, game.pace, game.aim, game.stick, game.hand,
+		game.hero.body.transform, game.silhouette.position, game.silhouette.size
+	]
+
+
+func key_style(game, index: int):
+	var key = InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_1 + index
+	game._input(key)
+
+
+func compare_styles(game):
+	game.menu("compare")
+	check(game.mode == "compare" and game.compare_controls, "missing comparison controls")
+	var frozen = flight_state(game)
+	for i in [2, 0, 1]:
+		game.menu("style" + str(i))
+		game._process(.05)
+		check(game.dive.visual_style == i, "comparison selector")
+		check(game.dive.mat.get_shader_parameter("visual_style") == i, "material mismatch")
+		check(game.hero.material.get_shader_parameter("visual_style") == i, "pilot mismatch")
+		check(flight_state(game) == frozen, "comparison advanced the simulation")
+	game.touch(0, Vector2(175, 415), true)
+	check(not game.compare_controls, "cannot hide comparison controls")
+	key_style(game, 2)
+	game.back()
+	check(game.mode == "pause", "comparison did not return to pause")
+	key_style(game, 1)
+	check(game.mode == "compare" and game.dive.visual_style == 1, "paused shortcut")
+	check(flight_state(game) == frozen, "paused keyboard shortcut changed pose")
+	game.menu("resume")
+	print("All three materials preserve the frozen scene and pilot pose")
 
 
 func run():
@@ -79,6 +136,10 @@ func run():
 	root.add_child(game)
 	game.set_process(false)
 	game.update_view(1. / 60.)
+	check(game.dive.visual_style == 0, "Lumina must be the default")
+	var preview = flight_state(game)
+	game.menu("style2")
+	check(game.dive.visual_style == 2 and flight_state(game) == preview, "preview changed")
 	var menu_eye = game.dive.eye
 	var menu_orientation = game.dive.orient
 	var menu_size = game.silhouette.size
@@ -91,6 +152,9 @@ func run():
 	game.motion(0, pt + Vector2(70, -16))
 	for i in 30:
 		game.flight(1. / 60.)
+	var steering = flight_state(game)
+	key_style(game, 0)
+	check(game.dive.visual_style == 0 and flight_state(game) == steering, "style interrupted drag")
 	check(game.dive.angular.x > .5 and game.dive.angular.y > 0., "drag not steering")
 	game.touch(0, pt + Vector2(70, -16), false)
 	check(game.flip >= 1., "steering triggered a flip")
@@ -109,7 +173,7 @@ func run():
 	var here = game.dive.eye
 	game._process(.05)
 	check(game.dive.eye == here, "motion while paused")
-	game.menu("resume")
+	compare_styles(game)
 	for style in 3:
 		compare_rates(game.dive, style)
 		for variant in 3:
@@ -118,6 +182,12 @@ func run():
 		game.menu("hero+")
 		game.menu("world+")
 		game.menu("expedition")
+		key_style(game, 2)
+		game.menu("pause")
+		game.menu("compare")
+		check(game.mode == "pause" and game.dive.visual_style == 1, "expedition style leak")
+		check(not game.hero.material.get_shader_parameter("in_dive"), "expedition lighting")
+		game.menu("resume")
 		var original_key = game.active.world_key
 		var old_style = game.active.style
 		game.pos = game.active.site
@@ -143,5 +213,6 @@ func run():
 	var fresh = load("res://main.tscn").instantiate()
 	root.add_child(fresh)
 	check(fresh.journal.size() == 3, "journal persistence")
+	check(fresh.dive.visual_style == 1, "visual style persistence")
 	print("RESULT errors=", errors)
 	quit(1 if errors else 0)

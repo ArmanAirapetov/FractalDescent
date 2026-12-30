@@ -1,27 +1,35 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
-FLIGHT seed=1485467442 style=0 suit=0
+VISUAL Monolith
+FLIGHT seed=383432622 style=0 suit=0
+VISUAL Lumina
 BRAKE
 FLIP
-Consistent trajectory at 30, 60 and 120 Hz in world 0
+VISUAL Monolith
+VISUAL Lumina
+VISUAL Iridescence
+VISUAL Monolith
+VISUAL Iridescence
+All three materials preserve the frozen scene and pilot pose
+Identical trajectory across styles at 30, 60 and 120 Hz in world 0
 Flight 0/0 simulated seconds 600 max magnification exponent 113 range 0.061–0.624
 Flight 0/1 simulated seconds 120 max magnification exponent 37 range 0.061–0.646
 Flight 0/2 simulated seconds 120 max magnification exponent 8 range 0.061–0.764
-FLIGHT seed=559874115 style=1 suit=1
-AWAKEN Coral Heart
-ENTER layer=1 world=2 gate=3 time=5.1
-Consistent trajectory at 30, 60 and 120 Hz in world 1
+FLIGHT seed=610513530 style=1 suit=1
+AWAKEN Fire Lily
+ENTER layer=1 world=0 gate=3 time=5.1
+Identical trajectory across styles at 30, 60 and 120 Hz in world 1
 Flight 1/0 simulated seconds 600 max magnification exponent 116 range 0.061–0.777
 Flight 1/1 simulated seconds 120 max magnification exponent 16 range 0.061–0.799
 Flight 1/2 simulated seconds 120 max magnification exponent 14 range 0.061–0.929
-FLIGHT seed=1452818306 style=2 suit=2
-AWAKEN Violet Lattice
-ENTER layer=1 world=0 gate=3 time=5.7
-Consistent trajectory at 30, 60 and 120 Hz in world 2
+FLIGHT seed=1665373756 style=2 suit=2
+AWAKEN Infinite Key
+ENTER layer=1 world=1 gate=3 time=5.7
+Identical trajectory across styles at 30, 60 and 120 Hz in world 2
 Flight 2/0 simulated seconds 600 max magnification exponent 146 range 0.061–0.271
 Flight 2/1 simulated seconds 120 max magnification exponent 39 range 0.061–0.283
 Flight 2/2 simulated seconds 120 max magnification exponent 8 range 0.061–0.32
-FLIGHT seed=1861925174 style=0 suit=0
-AWAKEN Vault of Echoes
+FLIGHT seed=1282545014 style=0 suit=0
+AWAKEN Crown of Glass
 ENTER layer=1 world=2 gate=3 time=5.4
 RESULT errors=0

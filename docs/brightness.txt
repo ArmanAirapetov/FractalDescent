@@ -1,0 +1,9 @@
+world=0 style=Lumina       max_channel=245 clipped=0 luma_gt245=0 max_step=3.694 frame=292 p95_step=1.347 min_step=0.0002
+world=0 style=Iridescence  max_channel=245 clipped=0 luma_gt245=0 max_step=0.990 frame=4 p95_step=0.686 min_step=0.0017
+world=0 style=Monolith     max_channel=245 clipped=0 luma_gt245=0 max_step=1.957 frame=78 p95_step=0.817 min_step=0.0011
+world=1 style=Lumina       max_channel=244 clipped=0 luma_gt245=0 max_step=5.323 frame=74 p95_step=2.565 min_step=0.0085
+world=1 style=Iridescence  max_channel=244 clipped=0 luma_gt245=0 max_step=2.483 frame=103 p95_step=1.066 min_step=0.0007
+world=1 style=Monolith     max_channel=245 clipped=0 luma_gt245=0 max_step=2.847 frame=218 p95_step=1.483 min_step=0.0014
+world=2 style=Lumina       max_channel=244 clipped=0 luma_gt245=0 max_step=4.647 frame=84 p95_step=2.288 min_step=0.0006
+world=2 style=Iridescence  max_channel=243 clipped=0 luma_gt245=0 max_step=1.380 frame=125 p95_step=0.740 min_step=0.0013
+world=2 style=Monolith     max_channel=244 clipped=0 luma_gt245=0 max_step=1.693 frame=219 p95_step=0.865 min_step=0.0021
