@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.6 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Intel - Mesa Intel(R) UHD Graphics 620 (KBL GT2)
+
+TRACK world=0 ultra=false crossed=true distant_samples=1368007 sky_changes=2241 peak_pct=0.175
+TRACK world=0 ultra=true crossed=true distant_samples=1423766 sky_changes=891 peak_pct=0.205
+TRACK world=1 ultra=false crossed=true distant_samples=1071388 sky_changes=4664 peak_pct=0.353
+TRACK world=1 ultra=true crossed=true distant_samples=1078395 sky_changes=4160 peak_pct=0.319
+TRACK world=2 ultra=false crossed=true distant_samples=181234 sky_changes=171 peak_pct=0.018
+TRACK world=2 ultra=true crossed=true distant_samples=186881 sky_changes=15 peak_pct=0.002
+BACKGROUND pairs=96 footprints=18 max_pct=0.353 failures=0

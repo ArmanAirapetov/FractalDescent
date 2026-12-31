@@ -5,7 +5,7 @@ const Hud = preload("res://hud.gd")
 const MAPS = ["Living Architecture", "Organic Abyss", "Geometric Labyrinth"]
 const HEROES = ["Winged Explorer", "Freefall Figure", "Alien Manta"]
 const BOOK = "user://landmarks_v1.json"
-const SETTINGS = "user://visuals.cfg"
+const Soundscape = preload("res://soundscape.gd")
 const TUNE_SPEED = [5.85, 6.25, 5.55]
 const TURN_RATE = [7.7, 7.3, 8.4]
 var mode = "home"
@@ -37,6 +37,7 @@ var pos = Vector2.ZERO
 var velocity = Vector2.ZERO
 var dist = 0.
 var local_scale = 1.
+var room_exposure = 1.
 var next_gate = -1
 var time = 0.
 var run_time = 0.
@@ -58,7 +59,10 @@ var slowing = false
 var stick = Vector2.ZERO
 var notice = ""
 var notice_time = 0.
-var flash = 0.
+var sound = Soundscape.new()
+var audio_tab = false
+var show_panel = true
+var slider = -1
 var saved_entry = {}
 var quality = 0.78
 var last_perf = 0
@@ -111,12 +115,9 @@ func _ready():
 	if OS.has_feature("web"):
 		quality = .67
 		get_window().size_changed.connect(resize_web)
-	var config = ConfigFile.new()
-	if config.load(SETTINGS) == OK:
-		var saved = config.get_value("flight", "visual_style", 0)
-		if saved is int and saved >= 0 and saved < dive.STYLES.size():
-			dive.visual_style = saved
-		dive.ultra = config.get_value("flight", "graphics_quality", 0) == 1
+	dive.prefs.restore(dive)
+	dive.prefs.apply()
+	add_child(sound)
 	default_quality = quality
 	get_viewport().scaling_3d_scale = quality
 	ui = Hud.new()
@@ -181,7 +182,9 @@ func configure_graphics():
 		quality = [.37, .32, .41][map_id] if dive.ultra else [.27, .24, .30][map_id]
 	elif OS.has_feature("web"):
 		var pixels = get_window().size
-		var budget = 148000. if dive.ultra else 76000.
+		# The spherical cuts in Organic Abyss have the highest cost per ray.
+		# Leave room for the audio worklet even before the first FPS sample.
+		var budget = [109000., 89000., 128000.][map_id] if dive.ultra else [52000., 44000., 61000.][map_id]
 		var cap = .78 if dive.ultra else .54
 		quality = clampf(sqrt(budget / maxf(1., pixels.x * pixels.y)), .22, cap)
 	apply_quality()
@@ -200,12 +203,25 @@ func resize_web():
 			update_view(0.)
 
 
-func save_visuals():
-	var config = ConfigFile.new()
-	config.set_value("flight", "visual_style", dive.visual_style)
-	config.set_value("flight", "graphics_quality", int(dive.ultra))
-	if config.save(SETTINGS) != OK:
-		push_warning("Graphics settings saved for this session only")
+func refresh_settings():
+	dive.prefs.apply()
+	if diving:
+		draw_reef()
+		light_flyer()
+	else:
+		update_view(0.)
+	ui.queue_redraw()
+
+
+func adjust_slider(x: float):
+	var prefs = dive.prefs
+	var value = ui.slider_percent(x)
+	if audio_tab:
+		prefs.levels[slider] = value
+		ui.queue_redraw()
+	else:
+		prefs.set_effect(slider, value)
+		refresh_settings()
 
 
 func select_quality(ultra: bool):
@@ -215,7 +231,7 @@ func select_quality(ultra: bool):
 	configure_graphics()
 	if mode == "pause":
 		draw_reef()
-	save_visuals()
+	dive.prefs.save(dive)
 	ui.queue_redraw()
 	print("QUALITY ", "Ultra" if ultra else "Performance")
 
@@ -226,6 +242,7 @@ func apply_quality():
 
 func expedition():
 	diving = false
+	room_exposure = 1.
 	hero.material.set_shader_parameter("in_dive", false)
 	field_quad.material_override = sky_mat
 	quality = default_quality
@@ -266,7 +283,7 @@ func select_style(index: int):
 		# Keep performance windows specific to one material.
 		samples.clear()
 		last_perf = Time.get_ticks_msec()
-		save_visuals()
+		dive.prefs.save(dive)
 		print("VISUAL ", dive.STYLES[index])
 	ui.queue_redraw()
 
@@ -350,6 +367,7 @@ func enter_gate():
 	pos = (pos - active.portals[idx]) / ratio
 	dist = (dist - World.LENGTH) / ratio
 	active = target
+	sound.cue(sound.portal)
 	active.transform = Transform3D.IDENTITY
 	spawn_list = [0, 1, 2]
 	next_gate = -1
@@ -395,12 +413,14 @@ func set_cruise(value: float):
 	cruise_speed = clampf(snappedf(value, .01), 0., 4.)
 	speed_timer = 1.5
 	if cruise_speed == 0.:
-		pace = 0.
 		burst = 0.
 	ui.queue_redraw()
 
 
 func cancel_touch():
+	if slider >= 0:
+		dive.prefs.save(dive)
+		slider = -1
 	fingers.clear()
 	changing_speed = false
 	clear_steering()
@@ -438,8 +458,15 @@ func touch(id: int, at: Vector2, down: bool):
 		if hand != -1:
 			return
 		var action = ui.hit(at)
-		if action != "":
+		if action.begins_with("slider"):
+			hand = id
+			slider = action.substr(6).to_int()
+			adjust_slider(at.x)
+		elif action != "":
 			menu(action)
+		elif mode == "settings" and (not show_panel or at.y < ui.panel_top):
+			show_panel = not show_panel
+			ui.queue_redraw()
 		elif mode == "compare":
 			compare_controls = not compare_controls
 			ui.queue_redraw()
@@ -458,6 +485,7 @@ func touch(id: int, at: Vector2, down: bool):
 		):
 			flip = 0.
 			burst = 1.16
+			sound.cue(sound.flip)
 			tap_count += 1
 			print("FLIP")
 		cancel_touch()
@@ -479,6 +507,9 @@ func motion(id: int, at: Vector2):
 			return
 	if hand != id:
 		return
+	if slider >= 0:
+		adjust_slider(at.x)
+		return
 	var diff = at - origin
 	if diff.length() > 9.:
 		dragging = true
@@ -490,6 +521,9 @@ func motion(id: int, at: Vector2):
 
 
 func _input(e):
+	if e is InputEventScreenTouch or e is InputEventMouseButton or e is InputEventKey:
+		if e.pressed:
+			sound.enabled = true
 	if e is InputEventScreenTouch:
 		if e.canceled:
 			cancel_touch()
@@ -531,15 +565,22 @@ func _input(e):
 func _notification(what):
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		back()
-	if (
-		(what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED)
-		and mode == "flight"
-	):
-		menu("pause")
+	if not is_node_ready():
+		return
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		sound.suspend(true)
+		cancel_touch()
+		if mode == "flight":
+			menu("pause")
+	elif what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED]:
+		sound.suspend(false)
 
 
 func back():
-	if mode == "flight":
+	if mode == "settings" and not show_panel:
+		show_panel = true
+		ui.queue_redraw()
+	elif mode == "flight":
 		menu("pause")
 	elif mode == "compare":
 		menu("pause")
@@ -557,7 +598,32 @@ func menu(action: String):
 		select_style(action.substr(5).to_int())
 		return
 	cancel_touch()
+	var prefs = dive.prefs
 	match action:
+		"settings":
+			return_mode = mode
+			mode = "settings"
+			show_panel = true
+			audio_tab = false
+		"audio", "effects":
+			audio_tab = action == "audio"
+		"preset0", "preset1", "preset2":
+			prefs.choose(action.right(1).to_int())
+			refresh_settings()
+			prefs.save(dive)
+		"preview":
+			show_panel = false
+		"reset":
+			if audio_tab:
+				prefs.levels = prefs.MIX.duplicate()
+				prefs.muted = false
+			else:
+				prefs.reset_visuals()
+				refresh_settings()
+			prefs.save(dive)
+		"mute":
+			prefs.muted = not prefs.muted
+			prefs.save(dive)
 		"performance", "ultra":
 			select_quality(action == "ultra")
 		"world+", "world-":
@@ -581,7 +647,6 @@ func menu(action: String):
 				burst = 0.
 				brake = 0.
 				pace = 1.
-				flash = 0.
 				notice_time = 0.
 				velocity = Vector2.ZERO
 			else:
@@ -625,7 +690,7 @@ func menu(action: String):
 
 
 func flight(dt: float):
-	# Resolve launch, braking and boost envelopes at the same rate as
+	# Resolve braking and boost envelopes at the same rate as
 	# steering. The 30 and 60 FPS profiles follow the same path.
 	var ticks = maxi(1, ceili(dt * 119.99)) if diving else 1
 	for i in ticks:
@@ -652,8 +717,14 @@ func flight_tick(dt: float):
 		speed_timer = maxf(0., speed_timer - dt)
 		launch = minf(1., launch + dt / 2.5)
 		var target = minf(4., cruise_speed * boost) * lerpf(1., .29, smoothstep(0., 1., brake))
-		pace = lerpf(pace, target, 1. - exp(-dt * 7.))
-		dive.step(dt, turn, dive_speed() * [1., 1.09, .93][hero_id], hero_id)
+		if target == 0.:
+			# Reach a true hover in finite time, easing out as we stop.
+			pace = pow(maxf(0., sqrt(pace) - dt * 7.), 2.)
+		else:
+			pace = lerpf(pace, target, 1. - exp(-dt * 7.))
+		if absf(pace - target) < .0001:
+			pace = target
+		dive.step(dt, turn, dive_speed(), hero_id)
 		return
 	pace = lerpf(pace, lerpf(boost, .29, smoothstep(0., 1., brake)), 1. - exp(-dt * 7.))
 	var normal_speed = TUNE_SPEED[hero_id]
@@ -691,7 +762,6 @@ func flight_tick(dt: float):
 		if old < 15. and dist >= 15. and r < 1.78:
 			active.awake = true
 			spawn_list.push_front(3)
-			flash = .55
 			message("Awakened   ·   Gold passage open", 2.65)
 			print("AWAKEN ", active.site_name)
 	if dist >= World.LENGTH:
@@ -712,7 +782,8 @@ func place_flyer(center: Vector2, diameter: float, steer: Vector2, dt: float):
 
 
 func dive_speed() -> float:
-	return pace * lerpf(.17, 1., smoothstep(0., 1., launch))
+	# Shared by simulation, FOV and capture tools, including the launch pose.
+	return clampf(pace, 0., 4.)
 
 
 func draw_reef():
@@ -723,11 +794,12 @@ func draw_reef():
 
 func update_view(dt: float):
 	var home = mode == "home"
+	RenderingServer.global_shader_parameter_set("scene_time", time)
 	var viewport_size = get_viewport().get_visible_rect().size
 	if diving:
 		if home:
 			# Preserve the overlook even when the menu stays open for minutes.
-			dive.step(dt * .35, Vector2.ZERO, 0., hero_id)
+			dive.step(dt, Vector2.ZERO, 0., hero_id)
 		draw_reef()
 		light_flyer()
 		var turn = dive.angular * .60
@@ -741,14 +813,20 @@ func update_view(dt: float):
 	var steer = velocity / TURN_RATE[hero_id]
 	var follow = Vector3(pos.x, pos.y, -dist)
 	cam.position = follow + Vector3(-steer.x * .38, .29 - steer.y * .3, 4.15) * local_scale
-	cam.rotation.z = -steer.x * .115
-	cam.fov = lerpf(cam.fov, 76. + (pace - 1.) * 6., 1. - exp(-dt * 4.4))
+	cam.rotation.z = -steer.x * .115 + sin(time * .3) * dive.prefs.effects[5] * .0013
+	cam.fov = 76. + (last_speed - 1.) * .06 * dive.prefs.effects[6]
 	place_flyer(cam.unproject_position(follow), 119., steer, dt)
 	var haze: Vector3 = active.haze_color
 	if next_gate >= 0 and previews.has(next_gate):
 		haze = haze.lerp(
 			previews[next_gate].haze_color, smoothstep(World.LENGTH - 7., World.LENGTH, dist)
 		)
+	# Meter the blended room palette. One exposure applies to both sides
+	# of a portal, including rooms preloaded behind it.
+	var luma = haze.dot(Vector3(.2126, .7152, .0722))
+	room_exposure = lerpf(room_exposure, clampf(1.2 - luma * 1.4, .85, 1.15), 1. - exp(-dt * .75))
+	RenderingServer.global_shader_parameter_set("room_exposure",
+		lerpf(1., room_exposure, dive.prefs.effects[3] * .01))
 	sky_mat.set_shader_parameter("tint", haze)
 	active.project_view(local_scale)
 	if prev:
@@ -808,7 +886,7 @@ func perf():
 			quality = maxf(.28, quality - .035)
 			apply_quality()
 		return
-	if diving and OS.has_feature("android") and fps >= 51 and fps < 57 and quality > .23:
+	if diving and (OS.has_feature("android") or OS.has_feature("web")) and fps >= 51 and fps < 57 and quality > .23:
 		quality = maxf(.22, quality - .03)
 		apply_quality()
 	elif fps < 51 and not fps30:
@@ -840,7 +918,7 @@ func _process(delta):
 		if not diving:
 			active.move_site(dt, dist)
 		update_view(dt)
-		flash = maxf(0., flash - dt * 1.7)
 		notice_time = maxf(0., notice_time - dt)
 		ui.queue_redraw()
+	sound.mix_frame(dt, self)
 	perf()

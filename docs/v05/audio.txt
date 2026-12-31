@@ -1,0 +1,8 @@
+abyss 24.000s peak 0.250 RMS -26.1 dBFS seam 0.002223 p99.9 0.005783 seam level -1.42 dB
+air 11.500s peak 0.219 RMS -26.2 dBFS seam 0.003231 p99.9 0.018549 seam level -0.16 dB
+crystal 22.000s peak 0.263 RMS -30.0 dBFS seam 0.006414 p99.9 0.029766 seam level -5.37 dB
+flip 1.400s peak 0.423 RMS -27.0 dBFS
+halls 12.000s peak 0.255 RMS -26.1 dBFS seam 0.002007 p99.9 0.008480 seam level +0.88 dB
+music 120.000s peak 0.675 RMS -18.0 dBFS seam 0.013371 p99.9 0.020697 seam level +0.29 dB
+portal 4.000s peak 0.301 RMS -25.0 dBFS
+turn 8.000s peak 0.232 RMS -25.2 dBFS seam 0.001112 p99.9 0.050411 seam level -0.38 dB

@@ -17,7 +17,7 @@ const SHARE = .074
 const FULL = .162
 var support = Vector4(0, 0, 0, -16)
 var returning = false
-var speed_distance = 0.0
+var prefs = preload("res://preferences.gd").new()
 var pixel = .0018
 var mat = ShaderMaterial.new()
 var visual_style: int = 0:
@@ -96,7 +96,6 @@ func begin(world: int, k: int):
 	returning = false
 	find_overlook()
 	clearance = field()
-	speed_distance = clearance
 	exposure = 1.
 	for i in 4:
 		var c = Color(PALETTE[family][i])
@@ -282,7 +281,6 @@ func magnify():
 		history.pop_front()
 	plane = support
 	plane.w = maxf(-16., plane.w * 3.)
-	speed_distance *= 3.
 	support = plane
 	returning = false
 	travel = Vector3.ZERO
@@ -300,7 +298,6 @@ func magnify():
 func withdraw():
 	var inherited = plane
 	inherited.w /= 3.
-	speed_distance /= 3.
 	var snapshot = history.pop_back()
 	var delta = travel / 3.
 	eye = snapshot[0]
@@ -332,36 +329,26 @@ func step(dt: float, stick: Vector2, pace: float, hero: int):
 	var opening = field(ahead + light * clearance) / clearance
 	var facing = maxf(0., -orient.z.dot(light))
 	var target = 1.23 - .35 * smoothstep(.05, 1.6, opening) - .24 * facing
-	exposure = lerpf(exposure, target, 1. - exp(-dt * 1.6))
+	exposure = lerpf(exposure, clampf(target, .8, 1.15), 1. - exp(-dt * .75))
 
 
 func integrate(dt: float, stick: Vector2, pace: float, hero: int):
 	elapsed += dt
-	var motion = clampf(pace, 0., 4.36)
-	clock += dt * sqrt(maxf(.32, motion))
+	var motion = clampf(pace, 0., 4.)
+	clock += dt
 	var target = stick * [1.32, 1.18, 1.57][hero]
 	angular = angular.lerp(target, 1. - exp(-dt * (4.65 if stick.length() > .04 else 4.15)))
-	var roll = -.39 * angular.x + .13 * sin(clock * .3 + phase)
+	var roll = -.39 * angular.x
 	bank = lerpf(bank, roll, 1. - exp(-dt * 2.85))
 	# No waypoint, target correction or obstacle avoidance. Releasing the stick
 	# damps angular velocity and the pilot continues along the chosen heading.
 	orient = (orient * Basis.from_euler(Vector3(angular.y, -angular.x, 0.) * dt)).orthonormalized()
-	velocity = velocity.lerp(-orient.z, 1. - exp(-dt * 3.1))
+	velocity = velocity.lerp(-orient.z, 1. - exp(-dt * 3.1)).normalized()
 	if motion <= 0.:
 		return
-	# Probe along the flight path. Along a wall the probe stays clear, but
-	# on approach to a face it closes and we descend at the local scale.
-	var probe = field(velocity * clearance) / clearance
-	var glide = smoothstep(.14, .86, probe) * (1. - smoothstep(1.14, 1.9, probe))
-	var stride = clearance * (1. + 1.72 * glide)
-	speed_distance = lerpf(speed_distance, stride, 1. - exp(-dt * 6.5 * motion))
-	var speed = clampf(speed_distance, clearance * .83, stride * 1.14)
-	var delta = velocity * minf(.14 * clearance, dt * .89 * motion * speed)
-	# A second face can enter the path before the look-ahead sample. Limit
-	# the rate of depth change there without clipping tangential motion.
-	var budget = dt * motion * clearance * 1.61
-	if delta.length() > budget and absf(field(delta) - clearance) > budget:
-		delta = delta.limit_length(budget)
+	# The 120 Hz substep covers at most 2.97% of the current clearance
+	# at 4x. A rebase multiplies displacement and clearance equally.
+	var delta = velocity * (clearance * .89 * motion * dt)
 	advance(delta)
 	support.w += Vector3(support.x, support.y, support.z).dot(delta)
 	update_support(dt)
@@ -384,12 +371,14 @@ func draw(aspect: float, pace: float):
 		parent.w = maxf(-16., parent.w * 3.)
 	var distance = clearance * (3. if shared else 1.)
 	mat.set_shader_parameter("eye", wrap_cell(eye * 3. + shift) if shared else eye)
-	var frame = orient * Basis(Vector3.BACK, bank)
+	var sway = .13 * sin(clock * .3 + phase) * prefs.effects[5] * .01
+	var frame = orient * Basis(Vector3.BACK, bank + sway)
 	sunlight = frame.transposed() * SUN.normalized()
 	mat.set_shader_parameter("frame", frame)
-	mat.set_shader_parameter("exposure", exposure)
+	mat.set_shader_parameter("exposure", lerpf(1., exposure, prefs.effects[3] * .01))
 	mat.set_shader_parameter("aspect", aspect)
-	mat.set_shader_parameter("aperture", (.88 + .065 * (pace - 1.)) / maxf(1., aspect * .78))
+	var aperture = .88 + .065 * (pace - 1.) * prefs.effects[6] * .01
+	mat.set_shader_parameter("aperture", aperture / maxf(1., aspect * .78))
 	mat.set_shader_parameter("clearance", distance)
 	var parents = mini(6, depth + 1) if shared else depth
 	var level = scale_index + int(shared)

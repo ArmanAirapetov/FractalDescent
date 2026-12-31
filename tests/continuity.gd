@@ -55,7 +55,8 @@ func run():
 		var count = 0
 		var backs = 0
 		var edges = 0
-		for f in 3600:
+		# Constant local speed can spend longer in a gallery than the old wall boost.
+		for f in 7200:
 			sim.step(1. / 30., Vector2.ZERO, 1., 0)
 			if sim.scale_index < 3:
 				continue

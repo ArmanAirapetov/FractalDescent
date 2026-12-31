@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_back;
+#include "res://effects.gdshaderinc"
 // Per-batch palette and per-piece relief. All calculations are in local coordinates.
+global uniform float room_exposure;
 uniform vec3 rock;
 uniform vec3 glint;
 uniform vec3 mist;
@@ -23,7 +25,7 @@ void vertex(){
  }
  n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
  vec3 world=((MODEL_MATRIX*vec4(VERTEX,1.)).xyz-room_origin)/room_scale;
- caustic = .5+.25*sin(world.x*.8+world.z*.54+sin(world.y*1.47))+.25*sin(world.y*.42-world.z*.33+TIME*.33);
+ caustic = .5+.25*sin(world.x*.8+world.z*.54+sin(world.y*1.47))+.25*effects.z*sin(world.y*.42-world.z*.33+scene_time*.24);
  depth = -(MODELVIEW_MATRIX * vec4(VERTEX,1.)).z;
 }
 void fragment(){
@@ -55,13 +57,13 @@ void fragment(){
  float wash=caustic*.75+code.z*.25;
  vec3 base=mix(rock,glint,smoothstep(.56,1.06,code.z)*(.44+caustic*.53));
  float rim=pow(1.-abs(dot(normalize(NORMAL),VIEW)),3.);
- float strength=(.4+key*.54+bands)*(.58+.72*code.y)*(.3+1.12*wash);
+ float strength=(.4+key*.54+bands*effects.w)*(.58+.72*code.y)*(.3+1.12*wash);
  vec3 col=base*max(.037,strength)+rock*(.32*rim+.01);
- col+=glint*seam*(.038+.13*code.y)*wash;
- col+=glint*(.18*step(.949,r)+.27*rim)*code.y;
- if(code.x>.5) col=mix(glint,vec3(1.),.31+code.y*.28)*(.92+.08*sin(TIME*2.+code.z*16.));
+ col+=glint*seam*effects.w*(.038+.13*code.y)*wash;
+ col+=glint*effects.y*(.18*smoothstep(.92,.99,r)+.27*rim)*code.y;
+ if(code.x>.5) col=mix(glint,vec3(1.),.31+code.y*.28)*(.58+.38*effects.x+.08*effects.z*sin(scene_time*.5+code.z*16.));
  if(code.w>.5) col=mix(vec3(1.,.46,.065),vec3(1.,.98,.74),.52+.45*key)+glint*(growth*.58);
  float fog=1.-exp(-max(0.,depth/distance_unit-2.)*.034);
  vec3 light=mix(col,mist,fog*(code.w>.5?.22:.82));
- ALBEDO=light*light*.58+light*.63+mist*.06;
+ ALBEDO=shoulder(tone((light*light*.41+light*.70+mist*.08)*room_exposure));
 }

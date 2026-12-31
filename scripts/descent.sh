@@ -46,7 +46,9 @@ encode_deep() {
 if [ "${1:-all}" != deep ]; then
   git archive concept-03 flight | tar -xC "$temp"
   capture_flight "$temp/flight" version "$temp/v03.rgb" 1080 900
-  capture_flight flight version "$temp/v04.rgb" 1080 900
+  mkdir "$temp/old"
+  git archive concept-04 flight | tar -xC "$temp/old"
+  capture_flight "$temp/old/flight" version "$temp/v04.rgb" 1080 900
   encode_comparison
 fi
 if [ "${1:-all}" != comparison ]; then

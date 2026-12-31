@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
+#include "res://effects.gdshaderinc"
 uniform float wave;
 uniform float flex;
 uniform float fold;
@@ -36,9 +37,9 @@ void fragment(){
  float spec=pow(max(dot(n,normalize(key+VIEW)),0.),26.);
  vec3 fill=vec3(.29,.42,.56)+vec3(.22,.2,.19)*max(n.y,0.);
  vec3 lit=pigment*(fill+diffuse*vec3(.76,.7,.61));
- lit+=vec3(.64,.87,1.)*(edge*.42+spec*.57);
+ lit+=vec3(.64,.87,1.)*(edge*.42+spec*.57*effects.y);
  lit+=vec3(1.,.61,.26)*(.36*max(0.,-n.y)*edge);
- vec3 color=mix(lit,pigment*1.21,glow);
+ vec3 color=mix(lit,pigment*(.93+.28*effects.x),glow);
  if(in_dive){
   // The portrait camera stays fixed. The world's sun rotates into its frame.
   vec3 ray=reflect(-VIEW,n);
@@ -49,9 +50,10 @@ void fragment(){
   if(visual_style==2) env=mix(env,vec3(1.,.91,.76),.36);
   vec3 rim=mix(env,vec3(1.),.57);
   color=color*(.73+.25*facing)+env*(.045+.14*facing);
-  color+=rim*(.80*streak+edge*(.58+.42*facing));
+  color+=rim*(.8*streak*effects.y+edge*(.58+.42*facing));
   vec3 peak=max(color-.73,vec3(0.));
   color=min(color,vec3(.73))+.27*peak/(.27+peak);
  }
- ALBEDO=color;
+ // A fixed rim and the dark outline keep the pilot legible at zero glow.
+ ALBEDO=mix(color,tone(color),.4);
 }

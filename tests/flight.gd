@@ -94,7 +94,7 @@ func flight_state(game):
 	return [
 		sim.world_seed, sim.family, sim.shift, sim.phase, sim.width, sim.noise.state,
 		sim.eye, sim.orient, sim.angular, sim.velocity, sim.bank, sim.scale_index,
-		sim.clearance, sim.speed_distance, sim.clock, sim.elapsed, sim.exposure,
+		sim.clearance, sim.clock, sim.elapsed, sim.exposure,
 		sim.history.duplicate(true), game.run_time, game.time, game.launch, game.flip,
 		game.burst, game.brake, game.pace, game.cruise_speed, game.aim, game.stick, game.hand,
 		game.hero.body.transform, game.silhouette.position, game.silhouette.size
@@ -225,6 +225,146 @@ func compare_styles(game):
 	print("All three materials preserve the frozen scene and pilot pose")
 
 
+class MotionProbe extends "res://dive.gd":
+	var displacement: Vector3
+
+	func advance(delta: Vector3):
+		# Withdrawing also calls advance() to restore a parent cell.
+		if displacement == Vector3.ZERO:
+			displacement = delta
+		super.advance(delta)
+
+
+func check_pace(world: int):
+	var sim = MotionProbe.new()
+	for pace in [.25, 1., 2., 4.]:
+		sim.begin(world, 3157817 + world)
+		var worst = 0.
+		var rebases = 0
+		var rounding = 0.
+		var glides = 0
+		for tick in int(120 * 45 / pace):
+			var level = sim.scale_index
+			var gap = sim.clearance
+			var before = sim.travel
+			var previous = sim.eye
+			sim.displacement = Vector3.ZERO
+			var turn = Vector2(.92, .33) if tick % 1200 < 168 else Vector2.ZERO
+			sim.step(1. / 120., turn, pace, world)
+			# Reconstruct the actual displacement in the previous cell.
+			var delta = sim.wrap_cell(sim.eye - previous)
+			if level < sim.scale_index:
+				delta = sim.history.back()[4] - before
+			if level > sim.scale_index:
+				delta = sim.wrap_cell(sim.eye * 3. + sim.shift - previous)
+			rebases += int(level != sim.scale_index)
+			# Accumulated float32 rounding is largest when restoring the parent.
+			rounding = maxf(rounding, delta.distance_to(sim.displacement))
+			var fraction = sim.displacement.length() / gap
+			var error = absf(120. * fraction / (.89 * pace) - 1.)
+			worst = maxf(worst, error)
+			var relative = sim.clearance * pow(3., level - sim.scale_index) / gap
+			if absf(relative - 1.) < fraction * .1:
+				glides += 1
+			check(sim.clearance > 0. and sim.eye.is_finite(), "unsafe approach")
+		check(rounding < .00001, "world position drift")
+		check(worst < .000001 and glides > 0 and rebases > 0, "pace drift or untested walls")
+		print("PACE world=", world, " x=", pace, " glides=", glides, " rebases=", rebases,
+			" max_rounding=", snappedf(rounding, .00000001), " max_error_pct=", snappedf(worst * 100., .000001))
+
+
+func check_settings(game):
+	var prefs = game.dive.prefs
+	check(prefs.preset == 1 and prefs.effects == [30,25,0,15,35,0,15,50,50],
+		"Soft defaults")
+	check(prefs.levels == [70,35,60,50] and not prefs.muted, "mix defaults")
+	var frozen = flight_state(game)
+	game.menu("settings")
+	for preset in 3:
+		game.menu("preset" + str(preset))
+		check(prefs.effects.slice(0, 7) == prefs.VALUES[preset], "preset mismatch")
+		game._process(.03)
+		check(flight_state(game) == frozen, "settings preview moved")
+	game.menu("reset")
+	game.menu("audio")
+	game.menu("mute")
+	check(prefs.muted, "mute")
+	game.menu("reset")
+	check(not prefs.muted and prefs.levels == prefs.MIX, "audio reset")
+	game.back()
+	check(game.mode == "home" and prefs.preset == 1, "settings return")
+	game.menu("start")
+	game.set_cruise(4.)
+	for i in 240:
+		game.flight(1. / 60.)
+		game.update_view(1. / 60.)
+	var diameter = game.silhouette.size
+	var aperture = game.dive.mat.get_shader_parameter("aperture")
+	press(game, KEY_SPACE)
+	for i in 100:
+		game.flight(1. / 60.)
+		game.update_view(1. / 60.)
+		check(game.pace == 4. and game.silhouette.size.is_equal_approx(diameter)
+			and game.dive.mat.get_shader_parameter("aperture") == aperture, "flip at 4x")
+	game.menu("pause")
+	game.menu("settings")
+	await process_frame
+	var rect = game.ui.buttons["slider0"]
+	game.touch(0, rect.get_center(), true)
+	game.motion(0, rect.end)
+	game.touch(0, rect.end, false)
+	check(prefs.preset == -1 and prefs.effects[0] == 100, "custom drag")
+	game.menu("audio")
+	await process_frame
+	rect = game.ui.buttons["slider2"]
+	game.touch(0, rect.get_center(), true)
+	game.touch(0, rect.get_center(), false)
+	check(prefs.levels[2] == 50, "audio drag")
+	game.back()
+	check(game.mode == "pause", "settings did not return to pause")
+	game.menu("home")
+	print("Visual and audio settings, frozen preview and 4x flip OK")
+
+
+func check_audio(game):
+	var audio = game.sound
+	game.menu("home")
+	game.menu("start")
+	for i in 90:
+		audio.mix_frame(.05, game)
+	check(audio.music.playing and audio.wind.playing and audio.rooms[game.map_id].playing,
+		"missing loop")
+	var music = audio.music.get_stream_playback()
+	var volume = audio.music.volume_linear
+	game.set_cruise(0.)
+	for i in 110:
+		game.flight(.05)
+		audio.mix_frame(.05, game)
+	check(audio.wind.volume_linear < .0001, "hover wind")
+	game.menu("pause")
+	for i in 40:
+		audio.mix_frame(.05, game)
+	check(audio.music.volume_linear < volume * .4 and not audio.wind.playing, "pause mix")
+	game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(audio.music.stream_paused, "focus mute")
+	game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	game.menu("home")
+	game.menu("world+")
+	for i in 90:
+		audio.mix_frame(.05, game)
+	check(not audio.music.stream_paused and music == audio.music.get_stream_playback()
+		and audio.rooms[game.map_id].playing, "world or focus interrupted score")
+	game.menu("settings")
+	game.menu("audio")
+	game.menu("mute")
+	for i in 35:
+		audio.mix_frame(.05, game)
+	for player in audio.get_children():
+		check(player.volume_linear == 0., "mute leaked")
+	game.back()
+	print("Loops, hover fade, pause, focus, cross-world music and mute OK")
+
+
 func run():
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -232,6 +372,8 @@ func run():
 	game.update_view(1. / 60.)
 	check(game.dive.visual_style == 0, "Lumina must be the default")
 	check(not game.dive.ultra, "Performance must be the default")
+	await check_settings(game)
+	game.update_view(0.)
 	var preview = flight_state(game)
 	game.menu("style2")
 	check(game.dive.visual_style == 2 and flight_state(game) == preview, "preview changed")
@@ -272,6 +414,7 @@ func run():
 	check_speed(game)
 	compare_flight_rates(game)
 	for style in 3:
+		check_pace(style)
 		compare_rates(game.dive, style)
 		for variant in 3:
 			probe_dive(game.dive, style, variant)
@@ -308,6 +451,7 @@ func run():
 		)
 		check(game.dist == 0 and game.pos == Vector2.ZERO, "journal did not restore entry position")
 		await process_frame
+	check_audio(game)
 	game.queue_free()
 	await process_frame
 	var fresh = load("res://main.tscn").instantiate()
@@ -315,5 +459,9 @@ func run():
 	check(fresh.dive.ultra, "quality persistence")
 	check(fresh.journal.size() == 3, "journal persistence")
 	check(fresh.dive.visual_style == 1, "visual style persistence")
+	check(fresh.dive.prefs.effects[0] == 100 and fresh.dive.prefs.preset == -1
+		and fresh.dive.prefs.levels[2] == 50 and fresh.dive.prefs.muted, "settings persistence")
+	fresh.queue_free()
+	await create_timer(.25).timeout
 	print("RESULT errors=", errors)
 	quit(1 if errors else 0)

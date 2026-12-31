@@ -9,9 +9,11 @@ let js=readFileSync('index.js','utf8');
 if(!js.includes('return fetch(file).then') || !html.includes('<script src="index.js"></script>')) {
   throw new Error('Export loader has changed. Check the Godot version.');
 }
-// The silent file build has no audio tracks or service worker registration.
-html=html.replace('"args":[]','"args":["--audio-driver","Dummy"]');
 js=js.replace('if("serviceWorker"in navigator){','if(location.protocol!=="file:"&&"serviceWorker"in navigator){');
+// The HTML already contains the icon. Avoid a transient blob:null favicon
+// when leaving a file origin for the hosted game.
+js=js.replace('function _godot_js_display_window_icon_set(p_ptr,p_len){',
+  'function _godot_js_display_window_icon_set(p_ptr,p_len){return;');
 const assets={};
 for(const file of ['index.wasm','index.pck'])assets[file]=gzipSync(readFileSync(file),{level:7}).toString('base64');
 for(const file of ['index.png','index.icon.png','index.apple-touch-icon.png']){
@@ -20,7 +22,9 @@ for(const file of ['index.png','index.icon.png','index.apple-touch-icon.png']){
 for(const name of ['audio.worklet.js','audio.position.worklet.js']){
   const match='return `'+'${loadPath}.'+name+'`;';
   const b64=readFileSync('index.'+name).toString('base64');
-  js=js.replace(match,"return URL.createObjectURL(new Blob([atob('"+b64+"')],{type:'text/javascript'}));");
+  if(!js.includes(match)) throw new Error('Missing worklet path for '+name);
+  // Local file origins cannot reliably load blob URLs inside AudioWorklet.
+  js=js.replace(match,"return 'data:text/javascript;base64,"+b64+"';");
 }
 js=js.replace('return fetch(file).then','return packedAsset(file).then');
 const loader=`

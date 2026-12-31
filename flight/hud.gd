@@ -7,6 +7,9 @@ const GREY = Color("aac4c4")
 const NIGHT = Color("06141c")
 const GOLD = Color("ffd08a")
 var game
+var panel_top: float
+var track_left: float
+var track_width: float
 var buttons = {}
 var cx: float
 var w: float
@@ -213,10 +216,72 @@ func compare():
 	style_switch(804)
 
 
+func segment(id: String, text: String, rect: Rect2, selected: bool):
+	buttons[id] = rect
+	if selected:
+		box(rect.grow(-1), Color("194341"), MINT, 13)
+	label(text, rect.get_center().x, rect.get_center().y + 5, 15, MINT if selected else WHITE, 1)
+
+
+func slider_percent(x: float) -> int:
+	return clampi(roundi(100. * (x - track_left) / track_width), 0, 100)
+
+
+func slider(index: int, title: String, value: int, y: float):
+	var start = Vector2(track_left, y)
+	var tip = start + Vector2(track_width * value * .01, 0.)
+	buttons["slider" + str(index)] = Rect2(track_left - 12, y - 22, track_width + 24, 44)
+	label(title, left + 17, y + 5, mini(15, int(w / 22)), WHITE, 0, false)
+	line(start, start + Vector2(track_width, 0), Color("395564"), 4.)
+	if value > 0:
+		line(start, tip, MINT, 4.)
+	draw_circle(tip, 9. if game.slider == index else 6., MINT, true, -1, true)
+	label(str(value) + "%", left + w - 17, y + 5, 14, MINT, 2)
+
+
+func settings():
+	if not game.show_panel:
+		return
+	var prefs = game.dive.prefs
+	var audio = game.audio_tab
+	panel_top = 429. if audio else 221.
+	var y = panel_top
+	box(Rect2(left, y, w, 866 - y), Color("061520f7"), Color("c2fff643"), 22)
+	label("Settings", left + 18, y + 38, 26)
+	if not audio and prefs.preset < 0:
+		label("Custom", left + w - 65, y + 35, 14, GOLD, 2)
+	icon_button("back", left + w - 29, y + 29)
+	var half = (w - 24.) * .5
+	segment("effects", "Visual effects", Rect2(left + 12, y + 58, half, 46), not audio)
+	segment("audio", "Audio", Rect2(cx, y + 58, half, 46), audio)
+	track_left = left + w * .446
+	track_width = w * .554 - 71.
+	if audio:
+		segment("mute", "Muted · Tap to unmute" if prefs.muted else "Mute all",
+			Rect2(left + 12, y + 116, w - 24, 46), prefs.muted)
+		for i in prefs.AUDIO.size():
+			slider(i, prefs.AUDIO[i], prefs.levels[i], y + 195 + i * 49)
+	else:
+		var unit = (w - 24.) / 3.
+		for i in 3:
+			segment("preset" + str(i), prefs.PRESETS[i],
+				Rect2(left + 12 + unit * i, y + 113, unit, 46), i == prefs.preset)
+		for i in prefs.EFFECTS.size():
+			slider(i, prefs.EFFECTS[i], prefs.effects[i], y + 186 + i * 46)
+	line(Vector2(left + 20, 803), Vector2(left + w - 20, 803), Color("31505b"), 1.)
+	buttons["reset"] = Rect2(left + 5, 807, 93, 54)
+	label("Reset", left + 51, 839, 16, GREY, 1)
+	buttons["preview"] = Rect2(left + 100, 807, w - 106, 54)
+	label("Tap scene to preview", left + w - 18, 839, 14, MINT, 2, false)
+
+
 func home():
 	draw_texture_rect(shade, Rect2(Vector2.ZERO, size), false)
 	icon_button("guide", left + 20, 61)
-	icon_button("journal", left + w - 20, 61)
+	icon_button("journal", left + 74, 61)
+	buttons["settings"] = Rect2(left + w - 100, 36, 100, 50)
+	box(buttons["settings"].grow(-3), Color("071620cc"), Color("d2fff941"), 22)
+	label("Settings", left + w - 50, 66, 16, WHITE, 1)
 	for s in [-1, 1]:
 		line(Vector2(cx + s * 22, 55), Vector2(cx, 66), MINT)
 		line(Vector2(cx + s * 22, 55), Vector2(cx, 82), MINT)
@@ -257,8 +322,6 @@ func flight():
 	box(Rect2(left, 38, 121, 44), Color("071720c9"), Color("a9ded335"), 22)
 	label("LAYER", left + 15, 65, 12, MINT)
 	label("%03d" % (game.active.level + 1), left + 69, 67, 18)
-	if game.flash > 0.:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(1., .89, .6, game.flash * .3))
 	var txt = ""
 	if game.notice_time > 0.:
 		txt = game.notice
@@ -297,6 +360,9 @@ func _draw():
 	if game.mode == "flight":
 		flight()
 		return
+	if game.mode == "settings":
+		settings()
+		return
 	if game.mode == "compare":
 		compare()
 		return
@@ -326,7 +392,8 @@ func _draw():
 			cta("compare", "Compare styles", 430, false)
 		cta("journal", "Discovery journal", 512 if game.diving else 430, false)
 		cta("guide", "How to fly", 594 if game.diving else 512, false)
-		cta("home", "End flight", 698, false)
+		cta("settings", "Settings", 676 if game.diving else 594, false)
+		cta("home", "End flight", 773 if game.diving else 691, false)
 		return
 	icon_button("back", left + w - 20, 61)
 	if game.mode == "guide":
