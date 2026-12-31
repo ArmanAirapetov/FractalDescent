@@ -1,27 +1,76 @@
-# Fractal Descent
+<p align="center">
+  <strong>English</strong> · <a href="README.ru.md">Русский</a> · <a href="#flight-guide">Guide</a> · <a href="#build-and-run">Build</a>
+</p>
 
-**English** · [Русский](README.ru.md)
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/descent.jpg">
+    <img src="docs/media/descent.webp" width="100%" alt="Fractal Descent — a winged pilot gliding through a turquoise fractal city">
+  </picture>
+</p>
 
-Fly through a 3D fractal. Pick a tiny opening in a distant wall, steer toward it, and let go. As you get closer, that opening can grow to fill the screen and reveal another world of passages.
+<h1 align="center">Fly inside a fractal</h1>
 
-Thanks to [@s_i_n_t_e_t_i_c_o](https://www.instagram.com/s_i_n_t_e_t_i_c_o/) and [@argentinox](https://www.instagram.com/argentinox/) for the videos that inspired me to make Fractal Descent. [Credits](CREDITS.md)
+<p align="center">
+  Aim for a speck of light in a distant wall. As you draw closer, the gap opens into a canyon.<br>
+  Pick another point of light and see how deep you can go.
+</p>
 
-## Play
+<p align="center">
+  &nbsp;<a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.1/FractalDescent-0.5.1-arm64.apk"><img src="docs/media/download-en.svg" width="264" alt="Download Fractal Descent for Android"></a>&nbsp;
+  &nbsp;<a href="#trailer"><img src="docs/media/trailer-en.svg" width="264" alt="Watch the 21-second gameplay trailer"></a>&nbsp;
+</p>
 
-Open [flight/project.godot](flight/project.godot) in **Godot 4.7.2** and press **F5**. For Android or a browser, see [Build and run](#build-and-run).
+<p align="center">
+  <strong>Free to play</strong> · Offline · No ads · No account<br>
+  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.1">v0.5.1</a> · Android 7.0+ · ARM64 · 28.6 MiB
+</p>
 
-Choose **Living Architecture**, **Organic Abyss**, or **Geometric Labyrinth**, then select a flyer and a mode.
+## Choose your first world
 
-- **Free flight** lets you explore at your own pace, with no objectives or time limit. Start here to get a feel for steering and scale.
-- **Landmark expedition** gives you landmarks to discover. Approach a bloom to record it in your journal, then fly through its center to open a golden passage to another world. Use the book icon to return to the start of a saved route. The journal stays on your device or in your browser profile.
+<p align="center">
+  <img src="docs/media/architecture.webp" width="32%" alt="Living Architecture — white wings between teal towers">
+  <img src="docs/media/abyss.webp" width="32%" alt="Organic Abyss — a pilot diving into a crimson reef">
+  <img src="docs/media/labyrinth.webp" width="32%" alt="Geometric Labyrinth — a blue glider in a violet maze of cubes">
+</p>
 
-## What's new in 0.5.1
+- **Living Architecture** · Skim the towers, then turn into a window and find another city inside.
+- **Organic Abyss** · Weave between coral-like forms and follow the folds down into the red glow.
+- **Geometric Labyrinth** · Line up a row of square openings and see how many you can thread in one glide.
 
-Passages in Living Architecture and Geometric Labyrinth now stay open at a distance. This fixes walls that appeared solid until you flew up to them.
+See how [three visual styles](docs/styles.jpg) turn the same walls into glowing veins, shimmering pearl or carved stone.
 
-Free flight now goes up to **8×**. To go from 1× to 8× in one gesture, swipe up with two fingers over roughly a third of the screen height.
+## Trailer
 
-## Controls
+Three flights in 21 seconds. Turn up the sound to hear the wind pick up as you dive.
+
+https://github.com/user-attachments/assets/ee70e353-d625-4c1d-9efd-306a5ad62300
+
+## Drift or chase the gold
+
+**Free flight** gives you all the time you want. Drag to steer, then lift your finger to coast. Swipe up with two fingers to reach **8×** or slide down to **hover**. As the wind dies down, listen to the ambient score and look around for your next opening.
+
+**Landmark expedition** sends you looking for golden blooms. Get close to record one in your journal. Fly through its center to open a passage to another world.
+
+![A golden bloom marks the way through a passage in Geometric Labyrinth](docs/media/expedition.webp)
+
+<p align="center">
+  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.1/FractalDescent-0.5.1-arm64.apk"><strong>Download Fractal Descent for Android</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.1">Release notes and checksum</a>
+</p>
+
+## Flight guide
+
+<details>
+<summary><strong>Install on Android</strong></summary>
+
+Download the [signed APK](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.1/FractalDescent-0.5.1-arm64.apk) on a 64-bit ARM device running Android 7.0 or later. Open the file and follow the Android installation prompts.
+
+Version 0.5.1 is the first release signed by Arman Airapetov. Android cannot install it over a debug build. Removing that build can erase your journal and settings.
+
+</details>
+
+<details>
+<summary><strong>Controls, speed and scale</strong></summary>
 
 | Action | Touch or mouse | Keyboard |
 | --- | --- | --- |
@@ -35,7 +84,7 @@ Free flight now goes up to **8×**. To go from 1× to 8× in one gesture, swipe 
 | Change visual style | Choose **Visual style** in the main menu or **Compare styles** while paused | `1`, `2`, or `3` in the menu, in free flight, or while paused |
 | Pause | Tap the pause icon at the top right or use Android's Back button | `P` or `Esc` |
 
-Speed controls apply to free flight. Each flight starts at 1×. Braking, flipping, and pausing preserve your chosen speed. The speed indicator fades after 1.5 seconds. At 8× a flip changes the flyer's pose without adding speed.
+Speed controls apply to free flight. Each flight starts at 1×. To reach 8× in one gesture, swipe up with two fingers across about a third of the screen. Braking, flipping, and pausing preserve your chosen speed. The speed indicator fades after 1.5 seconds. At 8× a flip changes the flyer's pose without adding speed.
 
 While hovering, you can look around as the flyer and lighting continue to animate. Pausing freezes the whole scene.
 
@@ -43,7 +92,12 @@ While hovering, you can look around as the flyer and lighting continue to animat
 
 At 1×, your speed is 89% of the current distance to the nearest surface per second. The game recalculates that distance as you fly. You slow down in world coordinates as you approach a wall, while the perceived pace stays steady through turns and changes of scale. In recorded flights, **DEPTH** increases by one each time the view magnifies threefold.
 
-## Visual styles and settings
+Tap the book icon in **Landmark expedition** to replay a saved approach. Your journal stays on your device or in your browser profile.
+
+</details>
+
+<details>
+<summary><strong>Visual styles, lighting, audio and graphics quality</strong></summary>
 
 Choose **Lumina** (the default), **Iridescence**, or **Monolith** under **Visual style**. [Compare all three styles across the three worlds](docs/styles.jpg).
 
@@ -57,7 +111,14 @@ Open **Settings** from the main menu or pause screen. Tap the scene above the pa
 
 The game saves visual style, quality, and effects separately on your device.
 
+</details>
+
 ## Build and run
+
+Open [flight/project.godot](flight/project.godot) in **Godot 4.7.2** and press **F5** to fly on desktop.
+
+<details>
+<summary><strong>Export for Android and the web</strong></summary>
 
 Install the matching Godot 4.7.2 export templates. Run the scripts from the repository root with `godot` on your path. The build script keeps its Godot settings in `.tools/config`, separate from your editor settings.
 
@@ -84,7 +145,10 @@ The browser needs WebGL 2, WebAssembly, DecompressionStream, and AudioWorklet. T
 python3 -m http.server 8264 --bind 127.0.0.1 --directory output/web
 ```
 
-## Tests and diagnostics
+</details>
+
+<details>
+<summary><strong>Tests, diagnostics and gameplay capture</strong></summary>
 
 The [design notes](docs/design.md) cover geometry and flight controls. The [verification report](docs/verification.md) includes phone and browser measurements, scale transition tests, and known limitations. Both documents are in Russian.
 
@@ -117,6 +181,10 @@ scripts/descent.sh           # Compare versions 0.3 and 0.4 and record DeepDive
 
 The historical comparison in `scripts/descent.sh` needs the local tags `concept-03` and `concept-04`. The brightness test needs `concept-04`. These tags are absent from the public repository.
 
+</details>
+
 ## Credits and licenses
 
-See [Credits](CREDITS.md) for the artists who inspired the game. Fractal Descent uses [Godot Engine](docs/GODOT.txt) and the [Space Grotesk typeface](flight/fonts/OFL.txt).
+Thanks to [@s_i_n_t_e_t_i_c_o](https://www.instagram.com/s_i_n_t_e_t_i_c_o/) and [@argentinox](https://www.instagram.com/argentinox/) for the videos that inspired me to make Fractal Descent.
+
+[Credits](CREDITS.md) · [Godot Engine license](docs/GODOT.txt) · [Space Grotesk license](flight/fonts/OFL.txt)
