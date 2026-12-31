@@ -17,13 +17,13 @@
 </p>
 
 <p align="center">
-  &nbsp;<a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.1/FractalDescent-0.5.1-arm64.apk"><img src="docs/media/download-en.svg" width="264" alt="Download Fractal Descent for Android"></a>&nbsp;
+  &nbsp;<a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.2/FractalDescent-0.5.2-arm64.apk"><img src="docs/media/download-en.svg" width="264" alt="Download Fractal Descent for Android"></a>&nbsp;
   &nbsp;<a href="#trailer"><img src="docs/media/trailer-en.svg" width="264" alt="Watch the 21-second gameplay trailer"></a>&nbsp;
 </p>
 
 <p align="center">
   <strong>Free to play</strong> · Offline · No ads · No account<br>
-  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.1">v0.5.1</a> · Android 7.0+ · ARM64 · 28.6 MiB
+  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.2">v0.5.2</a> · Android 7.0+ · ARM64 · 28.6 MiB
 </p>
 
 ## Choose your first world
@@ -55,7 +55,7 @@ https://github.com/user-attachments/assets/ee70e353-d625-4c1d-9efd-306a5ad62300
 ![A golden bloom marks the way through a passage in Geometric Labyrinth](docs/media/expedition.webp)
 
 <p align="center">
-  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.1/FractalDescent-0.5.1-arm64.apk"><strong>Download Fractal Descent for Android</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.1">Release notes and checksum</a>
+  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.2/FractalDescent-0.5.2-arm64.apk"><strong>Download Fractal Descent for Android</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.2">Release notes and checksum</a>
 </p>
 
 ## Flight guide
@@ -63,9 +63,9 @@ https://github.com/user-attachments/assets/ee70e353-d625-4c1d-9efd-306a5ad62300
 <details>
 <summary><strong>Install on Android</strong></summary>
 
-Download the [signed APK](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.1/FractalDescent-0.5.1-arm64.apk) on a 64-bit ARM device running Android 7.0 or later. Open the file and follow the Android installation prompts.
+Download the [signed APK](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.2/FractalDescent-0.5.2-arm64.apk) on a 64-bit ARM device running Android 7.0 or later. Open the file and follow the Android installation prompts.
 
-Version 0.5.1 is the first release signed by Arman Airapetov. Android cannot install it over a debug build. Removing that build can erase your journal and settings.
+If you installed the signed 0.5.1 release, choose **Update** to keep your journal and settings. Arman Airapetov signed both releases with the same key. Android cannot install this APK over a debug build. Removing a debug build can erase its local data.
 
 </details>
 

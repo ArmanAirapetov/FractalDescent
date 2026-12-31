@@ -241,16 +241,52 @@ void fragment(){
  bool hit=false;
  float far_limit=ultra ? 84. : 60.;
  float budget=ultra ? 96. : 64.;
- for(int j=0;j<96;j++){
-  if(!ultra && j>=64)break;
-  // Adapt shading to pixel size separately. Dynamic resolution changes
-  // must not open and close the holes that define the distant skyline.
-  eps=max(ultra ? .00052 : .001,t*(ultra ? .0014 : .0023));
-  float d=field(rd*t,eps);
-  if(d<eps){hit=true;break;}
-  t+=d*.977;
-  trace+=1.;
-  if(t>far_limit)break;
+ vec3 n=vec3(0.);
+ float occ=0.;
+ float reach=0.;
+ float radius=0.;
+ // Keep a single field() call site. Inlining this large distance function
+ // seven times stalls Adreno even when the render target is small.
+ // -1 marches the ray, 0..3 sample a tetrahedral normal, 4..5 measure
+ // occlusion and sunlight. Only marching spends the 64/96 step budget.
+ int probe=-1;
+ vec2 s=vec2(1.,-1.);
+ for(int j=0;j<96+6;j++){
+  vec3 p=rd*t;
+  vec3 axis=probe==0 ? s.xyy : (probe==1 ? s.yyx : (probe==2 ? s.yxy : s.xxx));
+  if(probe<0){
+   eps=max(ultra ? .00052 : .001,t*(ultra ? .0014 : .0023));
+  }else if(probe<4){
+   p+=axis*(eps*1.65);
+  }else if(probe==4){
+   p+=n*radius;
+  }else{
+   p=p+key*radius+n*(eps*3.);
+  }
+  float d=field(p,eps);
+  if(probe<0){
+   if(d<eps){
+    hit=true;
+    // Resolution affects shading only, never the silhouette or hit test.
+    eps=max(eps,t*pixel);
+    radius=clamp(t*.12,.11,1.35);
+    probe=0;
+   }else{
+    t+=d*.977;
+    trace+=1.;
+    if(t>far_limit || trace>=budget)break;
+   }
+  }else if(probe<4){
+   n+=axis*d;
+   if(probe==3)n=normalize(n+vec3(1.e-7));
+   probe++;
+  }else if(probe==4){
+   occ=clamp(d/radius,0.,1.);
+   probe++;
+  }else{
+   reach=clamp(d/radius,0.,1.);
+   break;
+  }
  }
  float sun=max(0.,dot(rd,key));
  float back=max(0.,dot(rd,normalize(vec3(.62,-.36,-.64))));
@@ -264,18 +300,11 @@ void fragment(){
  vec3 col=haze;
  if(hit){
   vec3 p=rd*t;
-  eps=max(eps,t*pixel);
-  float e=eps*1.65;
-  vec2 s=vec2(1.,-1.);
-  vec3 n=normalize(s.xyy*field(p+s.xyy*e,eps)+s.yyx*field(p+s.yyx*e,eps)
-        +s.yxy*field(p+s.yxy*e,eps)+s.xxx*field(p+s.xxx*e,eps)+vec3(1.e-7));
-  float radius=clamp(t*.12,.11,1.35);
-  float occ=clamp(field(p+n*radius,eps)/radius,0.,1.);
   Surface rock;
   rock.normal=n;
   rock.view=rd;
   rock.rim=1.-clamp(dot(n,-rd),0.,1.);
-  rock.reach=clamp(field(p+key*radius+n*(eps*3.),eps)/radius,0.,1.);
+  rock.reach=reach;
   rock.occlusion=mix(.17,1.,occ)*mix(1.,.42,smoothstep(8.,budget,trace));
   mineral_layers(eye+p*clearance,eps*clearance,rock);
   float near_detail=1.-smoothstep(2.,14.,t);

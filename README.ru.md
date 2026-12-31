@@ -17,13 +17,13 @@
 </p>
 
 <p align="center">
-  &nbsp;<a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.1/FractalDescent-0.5.1-arm64.apk"><img src="docs/media/download-ru.svg" width="264" alt="Скачать Fractal Descent для Android"></a>&nbsp;
+  &nbsp;<a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.2/FractalDescent-0.5.2-arm64.apk"><img src="docs/media/download-ru.svg" width="264" alt="Скачать Fractal Descent для Android"></a>&nbsp;
   &nbsp;<a href="#трейлер"><img src="docs/media/trailer-ru.svg" width="264" alt="Смотреть трейлер игры, 21 секунда"></a>&nbsp;
 </p>
 
 <p align="center">
   <strong>Бесплатно</strong> · Офлайн · Без рекламы<br>
-  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.1">v0.5.1</a> · Android 7.0+ · ARM64 · 28,6 МиБ
+  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.2">v0.5.2</a> · Android 7.0+ · ARM64 · 28,6 МиБ
 </p>
 
 ## С какого мира начать?
@@ -55,7 +55,7 @@ https://github.com/user-attachments/assets/ee70e353-d625-4c1d-9efd-306a5ad62300
 ![Золотой цветок в глубине фиолетового тоннеля Geometric Labyrinth](docs/media/expedition.webp)
 
 <p align="center">
-  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.1/FractalDescent-0.5.1-arm64.apk"><strong>Скачать Fractal Descent для Android</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.1">Что нового и контрольная сумма</a>
+  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.2/FractalDescent-0.5.2-arm64.apk"><strong>Скачать Fractal Descent для Android</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.2">Что нового и контрольная сумма</a>
 </p>
 
 ## Как играть
@@ -63,9 +63,9 @@ https://github.com/user-attachments/assets/ee70e353-d625-4c1d-9efd-306a5ad62300
 <details>
 <summary><strong>Установка на Android</strong></summary>
 
-Скачайте [подписанный APK](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.1/FractalDescent-0.5.1-arm64.apk) на устройство с 64-битным процессором ARM и Android 7.0 или новее. Откройте файл и следуйте подсказкам Android.
+Скачайте [подписанный APK](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.2/FractalDescent-0.5.2-arm64.apk) на устройство с 64-битным процессором ARM и Android 7.0 или новее. Откройте файл и следуйте подсказкам Android.
 
-Первую публичную сборку 0.5.1 подписал Arman Airapetov. Установить её поверх отладочной сборки не получится. При удалении отладочной версии можно потерять журнал и настройки.
+Если у вас установлена версия 0.5.1 из GitHub Releases, нажмите **Обновить**, чтобы сохранить журнал и настройки. Arman Airapetov подписал обе версии одним ключом. Поверх отладочной сборки этот APK установить не получится. При удалении отладочной версии можно потерять журнал и настройки.
 
 </details>
 
