@@ -4,6 +4,7 @@ extends RefCounted
 const REEF = preload("res://reef.gdshader")
 const STYLES = ["Lumina", "Iridescence", "Monolith"]
 const SUN = Vector3(-2., 3., 1.)
+const MAX_SPEED = 8.
 # Sky, mineral, light and accent stay in the same family throughout a flight.
 const PALETTE = [
 	["0a2141", "06645d", "39f8bf", "ffbd46"],
@@ -334,7 +335,7 @@ func step(dt: float, stick: Vector2, pace: float, hero: int):
 
 func integrate(dt: float, stick: Vector2, pace: float, hero: int):
 	elapsed += dt
-	var motion = clampf(pace, 0., 4.)
+	var motion = clampf(pace, 0., MAX_SPEED)
 	clock += dt
 	var target = stick * [1.32, 1.18, 1.57][hero]
 	angular = angular.lerp(target, 1. - exp(-dt * (4.65 if stick.length() > .04 else 4.15)))
@@ -346,8 +347,8 @@ func integrate(dt: float, stick: Vector2, pace: float, hero: int):
 	velocity = velocity.lerp(-orient.z, 1. - exp(-dt * 3.1)).normalized()
 	if motion <= 0.:
 		return
-	# The 120 Hz substep covers at most 2.97% of the current clearance
-	# at 4x. A rebase multiplies displacement and clearance equally.
+	# At 8x a 120 Hz step covers less than 6% of the current clearance.
+	# A rebase multiplies displacement and clearance equally.
 	var delta = velocity * (clearance * .89 * motion * dt)
 	advance(delta)
 	support.w += Vector3(support.x, support.y, support.z).dot(delta)

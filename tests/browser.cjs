@@ -53,7 +53,7 @@ async function verify(browser, url, speeds = false) {
   if (speeds) {
     for (let world = 0; world < 3; world++) {
       await tap(201,795);
-      for (const [keys, target] of [['---','0.25'], ['r','1.0'], ['====','2.0'], ['========','4.0']]) {
+      for (const [keys, target] of [['---','0.25'], ['r','1.0'], ['====','2.0'], ['========','4.0'], ['='.repeat(16),'8.0']]) {
         for (const k of keys) {
           await key(k);
           await wait(65);
@@ -67,7 +67,7 @@ async function verify(browser, url, speeds = false) {
       await tap(310,300);
       await tap(205,373);
       await page.waitForEvent('console', {
-        predicate: m => m.text().includes('profile=Ultra cruise=4.0'),
+        predicate: m => m.text().includes('profile=Ultra cruise=8.0'),
         timeout: 9000
       });
       await tap(363,60);

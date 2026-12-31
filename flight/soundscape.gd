@@ -90,7 +90,7 @@ func mix_frame(dt: float, game):
 	pan = lerpf(pan, clampf(steer.x, -1., 1.), smooth)
 	var center = get_viewport().get_visible_rect().size * .5
 	turn.position = center + Vector2(center.x * pan * .82, 0.)
-	wind.pitch_scale = .78 + speed * .15
+	wind.pitch_scale = .78 + minf(speed, 4.) * .15 + maxf(0., speed - 4.) * .045
 	var fade = smooth if flying else 1. - exp(-dt * 32.)
 	var airflow = minf(1., sqrt(speed) * .5) if speed > .0001 else 0.
 	gain(wind, movement * airflow, fade, true)

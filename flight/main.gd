@@ -8,6 +8,10 @@ const BOOK = "user://landmarks_v1.json"
 const Soundscape = preload("res://soundscape.gd")
 const TUNE_SPEED = [5.85, 6.25, 5.55]
 const TURN_RATE = [7.7, 7.3, 8.4]
+# Keep fine control near hover, then fit the rest into the same swipe.
+const FINE_RANGE = 2.
+const FINE_DRAG = 90.
+const FAST_DRAG = 34.
 var mode = "home"
 var compare_controls = true
 var return_mode = "home"
@@ -50,7 +54,7 @@ var speed_timer = 0.
 var fingers = {}
 var changing_speed = false
 var gesture_y = 0.
-var gesture_speed = 1.
+var gesture_start = 0.
 var hand = -1
 var origin: Vector2
 var held = 0.
@@ -410,7 +414,7 @@ func record_site():
 func set_cruise(value: float):
 	if not diving or mode != "flight":
 		return
-	cruise_speed = clampf(snappedf(value, .01), 0., 4.)
+	cruise_speed = clampf(snappedf(value, .01), 0., dive.MAX_SPEED)
 	speed_timer = 1.5
 	if cruise_speed == 0.:
 		burst = 0.
@@ -444,7 +448,8 @@ func touch(id: int, at: Vector2, down: bool):
 				if fingers.size() == 2:
 					clear_steering()
 					changing_speed = true
-					gesture_speed = cruise_speed
+					gesture_start = minf(cruise_speed, FINE_RANGE) * FINE_DRAG
+					gesture_start += maxf(0., cruise_speed - FINE_RANGE) * FAST_DRAG
 					gesture_y = finger_center()
 					speed_timer = 1.5
 				return
@@ -502,8 +507,9 @@ func motion(id: int, at: Vector2):
 		if changing_speed:
 			if fingers.size() == 2:
 				var dy = gesture_y - finger_center()
-				var value = gesture_speed + signf(dy) * maxf(0., absf(dy) - 5.) / 90.
-				set_cruise(value)
+				var distance = gesture_start + signf(dy) * maxf(0., absf(dy) - 5.)
+				var split = FINE_RANGE * FINE_DRAG
+				set_cruise(minf(distance, split) / FINE_DRAG + maxf(0., distance - split) / FAST_DRAG)
 			return
 	if hand != id:
 		return
@@ -716,10 +722,10 @@ func flight_tick(dt: float):
 		hidden_hud += dt
 		speed_timer = maxf(0., speed_timer - dt)
 		launch = minf(1., launch + dt / 2.5)
-		var target = minf(4., cruise_speed * boost) * lerpf(1., .29, smoothstep(0., 1., brake))
+		var target = minf(dive.MAX_SPEED, cruise_speed * boost) * lerpf(1., .29, smoothstep(0., 1., brake))
 		if target == 0.:
 			# Reach a true hover in finite time, easing out as we stop.
-			pace = pow(maxf(0., sqrt(pace) - dt * 7.), 2.)
+			pace = pow(maxf(0., sqrt(pace) - dt * 10.), 2.)
 		else:
 			pace = lerpf(pace, target, 1. - exp(-dt * 7.))
 		if absf(pace - target) < .0001:
@@ -783,7 +789,7 @@ func place_flyer(center: Vector2, diameter: float, steer: Vector2, dt: float):
 
 func dive_speed() -> float:
 	# Shared by simulation, FOV and capture tools, including the launch pose.
-	return clampf(pace, 0., 4.)
+	return clampf(pace, 0., dive.MAX_SPEED)
 
 
 func draw_reef():

@@ -6,6 +6,8 @@ var pairs = 0
 var checks = 0
 var failures = 0
 var worst = 0.
+var hits_checked = 0
+var false_hits = 0
 
 
 func _initialize():
@@ -15,11 +17,74 @@ func _initialize():
 func sample(pixel: float):
 	sim.pixel = pixel
 	sim.draw(root.get_visible_rect().size.aspect(), 1.)
+	var image = await capture()
+	return image.get_data()
+
+
+func capture():
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var image = root.get_texture().get_image()
 	image.convert(Image.FORMAT_RGB8)
-	return image.get_data()
+	return image
+
+
+# A rendered wall must also be a surface according to the flight simulation.
+# Reconstruct the same world point for rays across the entire field of view.
+func check_surfaces(pace: float):
+	var size = Vector2(root.size)
+	sim.draw(size.aspect(), pace)
+	var image = await capture()
+	var frame = sim.mat.get_shader_parameter("frame")
+	var aperture = sim.mat.get_shader_parameter("aperture")
+	var tolerance = .0014 if sim.ultra else .0023
+	var hits = 0
+	for y in range(1, image.get_height(), 6):
+		for x in range(1, image.get_width(), 6):
+			var c = image.get_pixel(x, y)
+			var t = c.r8 - 96 + ((c.g8 - 96) + (c.b8 - 96) / 128.) / 128.
+			if t < .9:
+				continue
+			var xy = (Vector2(x + .5, y + .5) * 2. - size) / size.y
+			var ray = frame * Vector3(xy.x * aperture, -xy.y * aperture, -1.)
+			var distance = sim.clearance * t
+			var gap = sim.field(ray.normalized() * distance)
+			hits += 1
+			# Allow for packed depth rounding and float32 ancestor coordinates.
+			if gap > distance * (tolerance + .0002):
+				false_hits += 1
+	hits_checked += hits
+	if hits == 0:
+		failures += 1
+
+
+func approach(code: String, at: int):
+	var probe = Shader.new()
+	# Encode the hit distance with two base-128 fractional digits. Keep the
+	# channels away from black where the renderer's colour conversion rounds.
+	probe.code = code.left(at) + """
+ float z=hit ? t : 0.;
+ ALBEDO=(vec3(floor(z),floor(fract(z)*128.),floor(fract(z*128.)*128.))+96.)/255.;
+}
+"""
+	sim.mat.shader = probe
+	for world in [0, 2]:
+		for ultra in [false, true]:
+			sim.ultra = ultra
+			for seed_id in 3:
+				sim.begin(world, 3157817 + world + 3 * seed_id)
+				var pace = 8. if seed_id == 2 else 1.
+				for target in [0, 3, 8]:
+					for tick in 30000:
+						if sim.scale_index >= target:
+							break
+						sim.step(1. / 120., Vector2.ZERO, pace, 0)
+					if sim.scale_index != target:
+						failures += 1
+					await check_surfaces(pace)
+	if false_hits:
+		failures += 1
+	print("SURFACES checked=", hits_checked, " false_hits=", false_hits)
 
 
 func transition_tick(world: int) -> int:
@@ -99,6 +164,7 @@ func run():
 		for ultra in [false, true]:
 			sim.ultra = ultra
 			await sequence(world, tick)
+	await approach(code, at)
 	print("BACKGROUND pairs=", pairs, " footprints=", checks,
 		" max_pct=", snappedf(worst,.001), " failures=", failures)
 	quit(1 if failures else 0)

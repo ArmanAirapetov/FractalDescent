@@ -197,10 +197,11 @@ func speed_meter():
 	label("HOVER" if speed <= 0. else "%.2f×" % speed, cx, 117, 19, MINT, 1)
 	var start = Vector2(cx - 68, 133)
 	line(start, start + Vector2(136, 0), Color("395564"), 3.)
-	for i in 5:
-		var x = start.x + 34. * i
+	var spacing = 136. / game.dive.MAX_SPEED
+	for i in range(int(game.dive.MAX_SPEED) + 1):
+		var x = start.x + spacing * i
 		line(Vector2(x, 129), Vector2(x, 137), GREY, 1.)
-	var tip = start + Vector2(speed * 34., 0.)
+	var tip = start + Vector2(speed * spacing, 0.)
 	line(start, tip, MINT, 3.)
 	draw_circle(tip, 5., WHITE, true, -1, true)
 
@@ -402,7 +403,7 @@ func _draw():
 			["Drag to turn", "Start anywhere. Lift to drift."],
 			["Hold to brake", "Keep holding as you steer slowly."],
 			["Tap to flip", "Dive faster for a moment."],
-			["Two fingers up or down", "Change speed from hover to 4×."],
+			["Two fingers up or down", "Change speed from hover to %d×." % game.dive.MAX_SPEED],
 			["Wheel or + / −", "0 to hover. R to return to 1×."],
 			["Landmark expedition", "Approach a bloom to save its location."],
 			["Fly through its center", "Awaken it to open a hidden route."]

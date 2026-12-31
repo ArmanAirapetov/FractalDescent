@@ -87,22 +87,23 @@ float field(vec3 ray, float footprint) {
  if(depth>=1 && reach>=skip_radius.x) d=max(d,cut(outer+delta/3.,(motif+2)%3)*3.);
  vec3 p=eye+delta;
  float amp=1.;
- // Distant silhouettes cost fewer octaves. Fade each approaching detail
- // through the pixel footprint before including it in the full field.
- // Screen-space relief is independent of the current render resolution.
- // A tiny pore can recess a distant wall but cannot bore through its core.
- // Near the camera the complete field is restored before a passage fills
- // the view. Both representations of an octave use the same angular size.
+ // Keep architectural openings identical to Dive.field() at all distances.
+ // cut() never exceeds one, so smaller cells cannot change a ray hit once
+ // their amplitude is below the tracing tolerance. Only Organic Abyss uses
+ // distance-dependent relief for its pores.
  float range=max(length(delta),.0001);
- float limit=max(clearance*(ultra ? .0005 : .001),range*(ultra ? .0038 : .0055));
+ float limit=family==1 ? max(clearance*(ultra ? .0005 : .001),range*(ultra ? .0038 : .0055))
+                       : clearance*footprint;
  int variant=motif;
  for(int i=0;i<10;i++){
-  if(d>=amp || amp<=limit || (!ultra && i>=8))break;
-  float fade=1.-smoothstep(limit,limit*2.6,amp);
-  float child=amp*(cut(p,variant)-fade);
-  if(i>0 || depth>0){
-   float relief=mix(.46,2.3,smoothstep(.036*range,.132*range,amp));
-   child=min(child,max(d,-1.25*amp)+relief*amp);
+  if(d>=amp || amp<=limit || (family==1 && !ultra && i>=8))break;
+  float child=amp*cut(p,variant);
+  if(family==1){
+   child-=amp*(1.-smoothstep(limit,limit*2.6,amp));
+   if(i>0 || depth>0){
+    float relief=mix(.46,2.3,smoothstep(.036*range,.132*range,amp));
+    child=min(child,max(d,-1.25*amp)+relief*amp);
+   }
   }
   d=max(d,child);
   amp*=.33333333;

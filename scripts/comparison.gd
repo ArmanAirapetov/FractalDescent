@@ -21,7 +21,8 @@ class Telemetry extends Control:
 		var ink = Color("05111fe6")
 		var accent = [Color("84ffdd"), Color("ffbc90"), Color("babaff")][game.map_id]
 		draw_rect(Rect2(0, 0, w, 46), ink)
-		draw_rect(Rect2(0, 46, w * game.cruise_speed / 4., 2), accent)
+		var top = game.dive.get_script().get_script_constant_map().get("MAX_SPEED", 4.)
+		draw_rect(Rect2(0, 46, w * game.cruise_speed / top, 2), accent)
 		draw_string(font, Vector2(16, 29), game.MAPS[game.map_id], 0, -1, 16, Color.WHITE)
 		draw_string(font, Vector2(w - 105, 29), "DEPTH  %02d" % game.dive.scale_index, 0, -1, 15, accent)
 		var speed = "HOVER" if game.cruise_speed == 0. else "%.2f×" % game.cruise_speed

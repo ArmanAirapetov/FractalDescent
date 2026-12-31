@@ -1,6 +1,5 @@
 extends SceneTree
-# Deterministic in-engine capture for reviewing the three worlds side by side
-# with the source board. No player save is written.
+# Deterministic in-engine capture for reviewing the three worlds. No player save is written.
 var game
 var frame_no = 0
 const LENGTH = 300

@@ -132,8 +132,16 @@ func speed_gesture(game, y: float, dy: float):
 func check_speed(game):
 	for i in 180:
 		game.flight(1. / 60.)
+	speed_gesture(game, 560, -95)
+	check(game.cruise_speed == 2., "fine speed gesture")
+	speed_gesture(game, 560, -73)
+	check(game.cruise_speed == 4., "fast speed gesture")
+	speed_gesture(game, 180, 163)
+	check(game.cruise_speed == 1., "reverse speed gesture")
 	speed_gesture(game, 560, -300)
-	check(game.cruise_speed == 4. and game.speed_timer > 1., "two-finger acceleration")
+	check(game.cruise_speed == 8. and game.speed_timer > 1., "two-finger acceleration")
+	press(game, KEY_PLUS)
+	check(game.cruise_speed == 8., "keyboard exceeded 8x")
 	game.menu("pause")
 	var frozen = flight_state(game)
 	game.menu("ultra")
@@ -146,7 +154,7 @@ func check_speed(game):
 		"Performance changed flight state")
 	game.menu("ultra")
 	game.menu("resume")
-	check(game.cruise_speed == 4., "resume lost speed")
+	check(game.cruise_speed == 8., "resume lost speed")
 	speed_gesture(game, 190, 420)
 	var eye = game.dive.eye
 	var basis = game.dive.orient
@@ -187,7 +195,7 @@ func compare_flight_rates(game):
 			if second == 2:
 				game.set_cruise(0.)
 			elif second == 4:
-				game.set_cruise(4.)
+				game.set_cruise(8.)
 			elif second == 11:
 				game.set_cruise(.25)
 			game.stick = Vector2(.12, -.25) if second == 3 else Vector2.ZERO
@@ -199,7 +207,7 @@ func compare_flight_rates(game):
 	check(states[0] == states[1] and states[1] == states[2], "trajectory depends on profile")
 	game.menu("pause")
 	game.menu("ultra")
-	print("Identical launch, hover and 4x descent at 30, 60, 120 Hz, depth ", states[0][3])
+	print("Identical launch, hover and 8x descent at 30, 60, 120 Hz, depth ", states[0][3])
 
 
 func compare_styles(game):
@@ -237,7 +245,7 @@ class MotionProbe extends "res://dive.gd":
 
 func check_pace(world: int):
 	var sim = MotionProbe.new()
-	for pace in [.25, 1., 2., 4.]:
+	for pace in [.25, 1., 2., 4., 8.]:
 		sim.begin(world, 3157817 + world)
 		var worst = 0.
 		var rebases = 0
@@ -294,7 +302,7 @@ func check_settings(game):
 	game.back()
 	check(game.mode == "home" and prefs.preset == 1, "settings return")
 	game.menu("start")
-	game.set_cruise(4.)
+	game.set_cruise(8.)
 	for i in 240:
 		game.flight(1. / 60.)
 		game.update_view(1. / 60.)
@@ -304,8 +312,8 @@ func check_settings(game):
 	for i in 100:
 		game.flight(1. / 60.)
 		game.update_view(1. / 60.)
-		check(game.pace == 4. and game.silhouette.size.is_equal_approx(diameter)
-			and game.dive.mat.get_shader_parameter("aperture") == aperture, "flip at 4x")
+		check(game.pace == 8. and game.silhouette.size.is_equal_approx(diameter)
+			and game.dive.mat.get_shader_parameter("aperture") == aperture, "flip at 8x")
 	game.menu("pause")
 	game.menu("settings")
 	await process_frame
@@ -323,7 +331,7 @@ func check_settings(game):
 	game.back()
 	check(game.mode == "pause", "settings did not return to pause")
 	game.menu("home")
-	print("Visual and audio settings, frozen preview and 4x flip OK")
+	print("Visual and audio settings, frozen preview and 8x flip OK")
 
 
 func check_audio(game):
