@@ -42,7 +42,8 @@ func check_surfaces(pace: float):
 	for y in range(1, image.get_height(), 6):
 		for x in range(1, image.get_width(), 6):
 			var c = image.get_pixel(x, y)
-			var t = c.r8 - 96 + ((c.g8 - 96) + (c.b8 - 96) / 128.) / 128.
+			var z = c.r8 - 96 + ((c.g8 - 96) + (c.b8 - 96) / 128.) / 128.
+			var t = pow(2., z / 8.) - 1.
 			if t < .9:
 				continue
 			var xy = (Vector2(x + .5, y + .5) * 2. - size) / size.y
@@ -60,28 +61,28 @@ func check_surfaces(pace: float):
 
 func approach(code: String, at: int):
 	var probe = Shader.new()
-	# Encode the hit distance with two base-128 fractional digits. Keep the
-	# channels away from black where the renderer's colour conversion rounds.
+	# Use log depth for the extended horizon, with two base-128 fractional
+	# digits. Keep all channels clear of rounding errors near black.
 	probe.code = code.left(at) + """
- float z=hit ? t : 0.;
+ float z=hit ? 8.*log2(1.+t) : 0.;
  ALBEDO=(vec3(floor(z),floor(fract(z)*128.),floor(fract(z*128.)*128.))+96.)/255.;
 }
 """
 	sim.mat.shader = probe
-	for world in [0, 2]:
+	for world in 3:
 		for ultra in [false, true]:
 			sim.ultra = ultra
 			for seed_id in 3:
-				sim.begin(world, 3157817 + world + 3 * seed_id)
-				var pace = 8. if seed_id == 2 else 1.
-				for target in [0, 3, 8]:
-					for tick in 30000:
-						if sim.scale_index >= target:
-							break
-						sim.step(1. / 120., Vector2.ZERO, pace, 0)
-					if sim.scale_index != target:
-						failures += 1
-					await check_surfaces(pace)
+				for pace in [1., 4., 8.]:
+					sim.begin(world, 3157817 + world + 3 * seed_id)
+					for target in [0, 3, 8]:
+						for tick in 30000:
+							if sim.scale_index >= target:
+								break
+							sim.step(1. / 120., Vector2.ZERO, pace, 0)
+						if sim.scale_index != target:
+							failures += 1
+						await check_surfaces(pace)
 	if false_hits:
 		failures += 1
 	print("SURFACES checked=", hits_checked, " false_hits=", false_hits)
@@ -152,7 +153,7 @@ func run():
 		return
 	var probe = Shader.new()
 	probe.code = code.left(at) + """
- ALBEDO=vec3(hit ? 1. : 0., min(t/far_limit,1.), hit && t>3. ? 1. : 0.);
+ ALBEDO=vec3(hit ? 1. : 0., min(log2(1.+t)/20.,1.), hit && t>3. ? 1. : 0.);
 }
 """
 	sim.mat.shader = probe

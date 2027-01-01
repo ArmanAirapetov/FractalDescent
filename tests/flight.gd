@@ -94,7 +94,7 @@ func flight_state(game):
 	return [
 		sim.world_seed, sim.family, sim.shift, sim.phase, sim.width, sim.noise.state,
 		sim.eye, sim.orient, sim.angular, sim.velocity, sim.bank, sim.scale_index,
-		sim.clearance, sim.clock, sim.elapsed, sim.exposure,
+		sim.clearance, sim.clock, sim.elapsed, sim.exposure, sim.log_view,
 		sim.history.duplicate(true), game.run_time, game.time, game.launch, game.flip,
 		game.burst, game.brake, game.pace, game.cruise_speed, game.aim, game.stick, game.hand,
 		game.hero.body.transform, game.silhouette.position, game.silhouette.size
@@ -147,7 +147,7 @@ func check_speed(game):
 	game.menu("ultra")
 	press(game, KEY_0)
 	game._process(.05)
-	check(game.dive.ultra and Engine.max_fps == 30 and flight_state(game) == frozen,
+	check(game.dive.ultra and Engine.max_fps == 60 and flight_state(game) == frozen,
 		"Ultra changed flight state")
 	game.menu("performance")
 	check(not game.dive.ultra and Engine.max_fps == 60 and flight_state(game) == frozen,
@@ -373,6 +373,70 @@ func check_audio(game):
 	print("Loops, hover fade, pause, focus, cross-world music and mute OK")
 
 
+func check_range():
+	var sim = preload("res://dive.gd").new()
+	for world in 3:
+		sim.begin(world, [808011870, 3157818, 3157819][world])
+		var previous = Vector2(log(sim.clearance), sim.log_view)
+		var rate = Vector2.ZERO
+		var variation = Vector2.ZERO
+		var entries = 0
+		var exits = 0
+		for i in 1200:
+			var level = sim.scale_index
+			var t = i / 60.
+			sim.step(1. / 60., Vector2(.45 * sin(t * 1.52), .26 * cos(t * 1.29)), 8., world)
+			if level < sim.scale_index:
+				entries += 1
+			if level > sim.scale_index:
+				exits += 1
+			# Both ranges in the initial cell's units, even across a rebase.
+			var raw = log(sim.clearance) - sim.scale_index * sim.LOG_SCALE
+			var filtered = raw + log(sim.viewing_scale())
+			var delta = Vector2(raw, filtered) - previous
+			check(absf(delta.y) < .13, "optical range jumped on a cell boundary")
+			if i > 0:
+				variation += (delta - rate).abs()
+			rate = delta
+			previous = Vector2(raw, filtered)
+		check(entries > 0 and exits > 0, "range test did not cross cells in both directions")
+		check(variation.y < .5 * variation.x, "range filter failed to suppress abrupt zoom")
+		var frozen = sim.viewing_scale()
+		sim.step(.05, Vector2.RIGHT, 0., world)
+		check(frozen == sim.viewing_scale(), "optical range drift during hover")
+		print("RANGE world=", world, " in=", entries, " out=", exits,
+			" change in log-scale rate, raw/filtered=", variation)
+
+
+func check_frame_timing(game):
+	var elapsed = 0.
+	var motion = 0.
+	var jitter = 0.
+	for i in 180:
+		var dt = 1. / 60.
+		if i < 120:
+			dt += .005 if i % 2 == 0 else -.005
+		elapsed += dt
+		var step = game.motion_interval(dt)
+		motion += step
+		jitter += absf(step - 1. / 60.)
+	check(absf(motion - elapsed) < .000001 and jitter < .2, "uneven or drifting frame timing")
+	for profile in [true, false]:
+		game.dive.ultra = profile
+		game.configure_graphics()
+		var ceiling = game.quality
+		game.adapt_quality(22., 26.)
+		check(game.light_target == 0. and game.quality == ceiling, "lighting must adapt first")
+		for i in 20:
+			game.adapt_quality(22., 26.)
+		check(game.quality < ceiling and game.quality >= .17, "unbounded rendering cost")
+		check(Engine.max_fps == 60, "free flight fell back to 30 fps")
+		for i in 640:
+			game.adapt_quality(16.7, 18.)
+		check(game.quality == ceiling and game.light_target == 1., "quality did not recover")
+	game.configure_graphics()
+
+
 func run():
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -380,6 +444,8 @@ func run():
 	game.update_view(1. / 60.)
 	check(game.dive.visual_style == 0, "Lumina must be the default")
 	check(not game.dive.ultra, "Performance must be the default")
+	check_range()
+	check_frame_timing(game)
 	await check_settings(game)
 	game.update_view(0.)
 	var preview = flight_state(game)

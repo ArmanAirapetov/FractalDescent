@@ -17,6 +17,9 @@ const EXIT = .204
 const SHARE = .074
 const FULL = .162
 var support = Vector4(0, 0, 0, -16)
+# The source cell of each tangent is needed to trace the opposite wall.
+var plane_level = -1
+var support_level = -1
 var returning = false
 var prefs = preload("res://preferences.gd").new()
 var pixel = .0018
@@ -40,6 +43,12 @@ var clock = 0.
 var phase = 0.
 var width = .35
 var clearance = .35
+# Log of the filtered viewing scale in the original world coordinates.
+# A rebase multiplies clearance by 3 and increments scale_index together.
+const LOG_SCALE = 1.0986122886681098
+const VIEW_RESPONSE = .15
+var log_view = 0.
+var light_quality = 1.
 var scale_index = 0
 var bank = 0.
 var world_seed = 0
@@ -94,9 +103,12 @@ func begin(world: int, k: int):
 	travel = Vector3.ZERO
 	plane = Vector4(0, 0, 0, -16)
 	support = plane
+	plane_level = -1
+	support_level = -1
 	returning = false
 	find_overlook()
 	clearance = field()
+	log_view = log(clearance)
 	exposure = 1.
 	for i in 4:
 		var c = Color(PALETTE[family][i])
@@ -185,13 +197,39 @@ func carved(p: Vector3, level: int) -> float:
 	return maxf(w - mid, rim)
 
 
+# Recover a large chamber from its entry snapshot instead of accumulating
+# movements that are smaller than a float32 ULP in the chamber's coordinates.
+func chamber(level: int) -> Vector4:
+	if level < 0:
+		return Vector4.ZERO
+	var age = scale_index - level
+	var center = sixth
+	var path = travel
+	for i in mini(age - 6, history.size()):
+		var entry = history[-1 - i]
+		path /= 3.
+		center = wrap_cell(entry[9] + path / 729.)
+		path += entry[4]
+	return Vector4(center.x, center.y, center.z, pow(3., mini(age, 24)))
+
+
+func bounded_plane(tangent: Vector4, level: int, offset: Vector3) -> float:
+	var d = tangent.w + Vector3(tangent.x, tangent.y, tangent.z).dot(offset)
+	if level < 0 or d <= 0. or offset.length_squared() < .25:
+		return d
+	var room = chamber(level)
+	var q = offset / room.w
+	var inside = carved(Vector3(room.x, room.y, room.z) + q, level)
+	return minf(d, maxf(0., maxf(inside, .002 - q.length())) * room.w)
+
+
 func field(offset = Vector3.ZERO) -> float:
-	var d = plane.w + Vector3(plane.x, plane.y, plane.z).dot(offset)
+	var d = bounded_plane(plane, plane_level, offset)
 	if depth >= 6:
 		d = maxf(d, carved(sixth + offset / 729., scale_index - 6) * 729.)
 		# After pulling back, restore the exact coarse field over the overlap.
 		if returning:
-			var inherited = support.w + Vector3(support.x, support.y, support.z).dot(offset)
+			var inherited = bounded_plane(support, support_level, offset)
 			if offset == Vector3.ZERO and inherited > SHARE and d < FULL and inherited > d:
 				# The blend itself depends on clearance. At a concave corner
 				# the tangent can be far above the restored wall. Feeding back
@@ -256,6 +294,7 @@ func advance(delta: Vector3):
 # camera remains the actual signed distance.
 func update_support(dt: float):
 	if depth < 6:
+		support_level = plane_level
 		support = plane
 		return
 	if returning:
@@ -265,6 +304,7 @@ func update_support(dt: float):
 	var level = scale_index - 6
 	var h = carved(sixth, level) * 729.
 	var n = Vector3(plane.x, plane.y, plane.z)
+	support_level = level if plane_level < 0 or h > plane.w else plane_level
 	if h > plane.w:
 		var r = .000045
 		n = Vector3.ZERO
@@ -277,9 +317,10 @@ func update_support(dt: float):
 
 
 func magnify():
-	history.append([eye, outer, grand, plane, travel, depth, great, fourth, fifth, sixth])
+	history.append([eye, outer, grand, plane, travel, depth, great, fourth, fifth, sixth, plane_level])
 	if history.size() > 96:
 		history.pop_front()
+	plane_level = support_level
 	plane = support
 	plane.w = maxf(-16., plane.w * 3.)
 	support = plane
@@ -297,6 +338,7 @@ func magnify():
 
 
 func withdraw():
+	support_level = plane_level
 	var inherited = plane
 	inherited.w /= 3.
 	var snapshot = history.pop_back()
@@ -305,6 +347,7 @@ func withdraw():
 	outer = snapshot[1]
 	grand = snapshot[2]
 	plane = snapshot[3]
+	plane_level = snapshot[10]
 	travel = snapshot[4]
 	depth = snapshot[5]
 	great = snapshot[6]
@@ -360,11 +403,19 @@ func integrate(dt: float, stick: Vector2, pace: float, hero: int):
 	elif clearance > EXIT and not history.is_empty():
 		withdraw()
 		clearance = field()
+	# Keep camera movement and collision distances exact. Only the optical
+	# range follows a smoothed scale, including when we back out of a cell.
+	log_view = lerpf(log_view, log(clearance) - scale_index * LOG_SCALE, 1. - exp(-dt / VIEW_RESPONSE))
+
+
+func viewing_scale() -> float:
+	# Form a bounded local ratio before passing it to the float32 renderer.
+	return exp(clampf(log_view + scale_index * LOG_SCALE - log(clearance), -LOG_SCALE, LOG_SCALE))
 
 
 func draw(aspect: float, pace: float):
 	# When crossing the threshold, both simulation states render in precisely
-	# the same coordinates. Detail, fog and pattern wavelengths follow distance.
+	# the same coordinates. Detail, lighting and pattern wavelengths follow distance.
 	var shared = clearance <= SHARE
 	var parent = plane
 	if shared:
@@ -381,6 +432,8 @@ func draw(aspect: float, pace: float):
 	var aperture = .88 + .065 * (pace - 1.) * prefs.effects[6] * .01
 	mat.set_shader_parameter("aperture", aperture / maxf(1., aspect * .78))
 	mat.set_shader_parameter("clearance", distance)
+	mat.set_shader_parameter("view_scale", viewing_scale())
+	mat.set_shader_parameter("light_quality", light_quality)
 	var parents = mini(6, depth + 1) if shared else depth
 	var level = scale_index + int(shared)
 	var first = eye if shared else outer
@@ -416,6 +469,14 @@ func draw(aspect: float, pace: float):
 		far_skip.z = -729. * carved(far_c, level - 6)
 	mat.set_shader_parameter("far_skip", far_skip)
 	mat.set_shader_parameter("ultra", ultra)
+	var room = chamber(support_level if shared else plane_level)
+	if shared:
+		room.w *= 3.
+	mat.set_shader_parameter("plane_room", room)
+	mat.set_shader_parameter("support_room", chamber(support_level))
+	mat.set_shader_parameter("room_motif", Vector2i(
+		posmod(pattern + (support_level if shared else plane_level), 3),
+		posmod(pattern + support_level, 3)))
 	mat.set_shader_parameter("plane", parent)
 	mat.set_shader_parameter("support", support)
 	mat.set_shader_parameter("coarse", smoothstep(SHARE, FULL, distance))

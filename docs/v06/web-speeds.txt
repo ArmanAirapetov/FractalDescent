@@ -1,0 +1,28 @@
+BUILD http:
+FLIGHT seed=1286304250 style=0 suit=0
+PERF t=3.0 fps=57.0 p95=27.0 max=55.0 scale=0.3422126658251 visual=Lumina profile=Performance cruise=0.25 zoom=0 objects=1510.0 memMB=0
+PERF t=5.8 fps=59.0 p95=23.0 max=326.0 scale=0.28307831717052 visual=Lumina profile=Performance cruise=1.0 zoom=0 objects=1511.0 memMB=0
+PERF t=8.8 fps=60.0 p95=19.0 max=21.0 scale=0.28307831717052 visual=Lumina profile=Performance cruise=2.0 zoom=2 objects=1515.0 memMB=0
+PERF t=11.8 fps=60.0 p95=19.0 max=23.0 scale=0.28307831717052 visual=Lumina profile=Performance cruise=4.0 zoom=2 objects=1523.0 memMB=0
+PERF t=14.8 fps=57.0 p95=23.0 max=34.0 scale=0.26609361814029 visual=Lumina profile=Performance cruise=8.0 zoom=7 objects=1539.0 memMB=0
+QUALITY Ultra
+PERF t=17.8 fps=48.0 p95=31.0 max=41.0 scale=0.29899093901807 visual=Lumina profile=Ultra cruise=8.0 zoom=14 objects=1553.0 memMB=0
+QUALITY Performance
+FLIGHT seed=1868680746 style=1 suit=0
+PERF t=3.0 fps=59.0 p95=20.0 max=26.0 scale=0.34117754381277 visual=Lumina profile=Performance cruise=0.25 zoom=0 objects=1556.0 memMB=0
+PERF t=6.0 fps=59.0 p95=20.0 max=31.0 scale=0.34117754381277 visual=Lumina profile=Performance cruise=1.0 zoom=0 objects=1554.0 memMB=0
+PERF t=9.1 fps=59.0 p95=23.0 max=35.0 scale=0.34117754381277 visual=Lumina profile=Performance cruise=2.0 zoom=1 objects=1554.0 memMB=0
+PERF t=12.1 fps=58.0 p95=20.0 max=31.0 scale=0.34117754381277 visual=Lumina profile=Performance cruise=4.0 zoom=2 objects=1554.0 memMB=0
+PERF t=15.1 fps=54.0 p95=23.0 max=29.0 scale=0.3135093618044 visual=Lumina profile=Performance cruise=8.0 zoom=6 objects=1554.0 memMB=0
+QUALITY Ultra
+PERF t=18.1 fps=47.0 p95=28.0 max=46.0 scale=0.26898814327808 visual=Lumina profile=Ultra cruise=8.0 zoom=7 objects=1555.0 memMB=0
+QUALITY Performance
+FLIGHT seed=1016977037 style=2 suit=0
+PERF t=3.0 fps=59.0 p95=19.0 max=32.0 scale=0.40171589634425 visual=Lumina profile=Performance cruise=0.25 zoom=0 objects=1558.0 memMB=0
+PERF t=6.0 fps=61.0 p95=19.0 max=25.0 scale=0.40171589634425 visual=Lumina profile=Performance cruise=1.0 zoom=0 objects=1556.0 memMB=0
+PERF t=9.0 fps=59.0 p95=20.0 max=36.0 scale=0.40171589634425 visual=Lumina profile=Performance cruise=2.0 zoom=2 objects=1556.0 memMB=0
+PERF t=12.0 fps=60.0 p95=19.0 max=29.0 scale=0.40171589634425 visual=Lumina profile=Performance cruise=4.0 zoom=5 objects=1556.0 memMB=0
+PERF t=15.0 fps=60.0 p95=23.0 max=40.0 scale=0.37761294256359 visual=Lumina profile=Performance cruise=8.0 zoom=6 objects=1556.0 memMB=0
+QUALITY Ultra
+PERF t=18.1 fps=56.0 p95=29.0 max=34.0 scale=0.36287620464034 visual=Lumina profile=Ultra cruise=8.0 zoom=11 objects=1557.0 memMB=0
+QUALITY Performance

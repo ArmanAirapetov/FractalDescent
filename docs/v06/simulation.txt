@@ -1,0 +1,68 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RANGE world=0 in=42 out=19 change in log-scale rate, raw/filtered=(8.205392, 3.759982)
+RANGE world=1 in=37 out=22 change in log-scale rate, raw/filtered=(11.06731, 4.609261)
+RANGE world=2 in=46 out=15 change in log-scale rate, raw/filtered=(11.21346, 4.029177)
+FLIGHT seed=1966653612 style=0 suit=0
+FLIP
+Visual and audio settings, frozen preview and 8x flip OK
+VISUAL Monolith
+FLIGHT seed=2005429814 style=0 suit=0
+VISUAL Lumina
+BRAKE
+FLIP
+VISUAL Monolith
+VISUAL Lumina
+VISUAL Iridescence
+VISUAL Monolith
+VISUAL Iridescence
+All three materials preserve the frozen scene and pilot pose
+QUALITY Ultra
+QUALITY Performance
+QUALITY Ultra
+Speed gesture, handoff, hover, look, HUD, keyboard, wheel and paused quality OK
+FLIGHT seed=3157832 style=0 suit=0
+QUALITY Performance
+FLIGHT seed=3157832 style=0 suit=0
+FLIGHT seed=3157832 style=0 suit=0
+QUALITY Ultra
+Identical launch, hover and 8x descent at 30, 60, 120 Hz, depth 7
+PACE world=0 x=0.25 glides=983 rebases=8 max_rounding=0.00000105 max_error_pct=0.000023
+PACE world=0 x=1.0 glides=135 rebases=14 max_rounding=0.00000096 max_error_pct=0.000018
+PACE world=0 x=2.0 glides=114 rebases=14 max_rounding=0.00000024 max_error_pct=0.000017
+PACE world=0 x=4.0 glides=14 rebases=14 max_rounding=0.00000038 max_error_pct=0.000018
+PACE world=0 x=8.0 glides=5 rebases=14 max_rounding=0.00000046 max_error_pct=0.000016
+Identical trajectory across styles at 30, 60 and 120 Hz in world 0
+Flight 0/0 simulated seconds 600 max magnification exponent 68 range 0.061–0.204
+Flight 0/1 simulated seconds 120 max magnification exponent 20 range 0.061–0.322
+Flight 0/2 simulated seconds 120 max magnification exponent 13 range 0.061–0.343
+FLIGHT seed=941017133 style=1 suit=1
+AWAKEN Fire Lily
+ENTER layer=1 world=0 gate=3 time=5.1
+PACE world=1 x=0.25 glides=1959 rebases=12 max_rounding=0.00000125 max_error_pct=0.000026
+PACE world=1 x=1.0 glides=144 rebases=14 max_rounding=0.00000072 max_error_pct=0.000027
+PACE world=1 x=2.0 glides=243 rebases=11 max_rounding=0.00000084 max_error_pct=0.000023
+PACE world=1 x=4.0 glides=155 rebases=21 max_rounding=0.00000068 max_error_pct=0.000025
+PACE world=1 x=8.0 glides=48 rebases=16 max_rounding=0.00000031 max_error_pct=0.000017
+Identical trajectory across styles at 30, 60 and 120 Hz in world 1
+Flight 1/0 simulated seconds 600 max magnification exponent 62 range 0.061–0.204
+Flight 1/1 simulated seconds 120 max magnification exponent 12 range 0.061–0.355
+Flight 1/2 simulated seconds 120 max magnification exponent 10 range 0.061–0.378
+FLIGHT seed=1838170122 style=2 suit=2
+AWAKEN Infinite Key
+ENTER layer=1 world=0 gate=3 time=5.7
+PACE world=2 x=0.25 glides=1519 rebases=4 max_rounding=0.00000122 max_error_pct=0.000023
+PACE world=2 x=1.0 glides=373 rebases=15 max_rounding=0.00000053 max_error_pct=0.000021
+PACE world=2 x=2.0 glides=397 rebases=15 max_rounding=0.00000065 max_error_pct=0.000017
+PACE world=2 x=4.0 glides=241 rebases=19 max_rounding=0.0000004 max_error_pct=0.00002
+PACE world=2 x=8.0 glides=67 rebases=19 max_rounding=0.00000014 max_error_pct=0.000017
+Identical trajectory across styles at 30, 60 and 120 Hz in world 2
+Flight 2/0 simulated seconds 600 max magnification exponent 126 range 0.061–0.215
+Flight 2/1 simulated seconds 120 max magnification exponent 26 range 0.061–0.281
+Flight 2/2 simulated seconds 120 max magnification exponent 5 range 0.061–0.323
+FLIGHT seed=2028395962 style=0 suit=0
+AWAKEN Sunwell
+ENTER layer=1 world=1 gate=3 time=5.4
+FLIGHT seed=596713473 style=0 suit=0
+Loops, hover fade, pause, focus, cross-world music and mute OK
+RESULT errors=0

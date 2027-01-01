@@ -17,13 +17,13 @@
 </p>
 
 <p align="center">
-  &nbsp;<a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.2/FractalDescent-0.5.2-arm64.apk"><img src="docs/media/download-en.svg" width="264" alt="Download Fractal Descent for Android"></a>&nbsp;
+  &nbsp;<a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.6.0/FractalDescent-0.6.0-arm64.apk"><img src="docs/media/download-en.svg" width="264" alt="Download Fractal Descent for Android"></a>&nbsp;
   &nbsp;<a href="#trailer"><img src="docs/media/trailer-en.svg" width="264" alt="Watch the 21-second gameplay trailer"></a>&nbsp;
 </p>
 
 <p align="center">
   <strong>Free to play</strong> · Offline · No ads · No account<br>
-  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.2">v0.5.2</a> · Android 7.0+ · ARM64 · 28.6 MiB
+  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.6.0">v0.6.0</a> · Android 7.0+ · ARM64 · 28.6 MiB
 </p>
 
 ## Choose your first world
@@ -46,6 +46,8 @@ Three flights in 21 seconds. Turn up the sound to hear the wind pick up as you d
 
 https://github.com/user-attachments/assets/ee70e353-d625-4c1d-9efd-306a5ad62300
 
+**New in 0.6.0** · [Compare the view at 8× with 0.5.2](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.6.0/FractalDescent-0.6.0-Comparison.mp4) · [Watch three materials side by side](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.6.0/FractalDescent-0.6.0-Styles.mp4)
+
 ## Drift or chase the gold
 
 **Free flight** gives you all the time you want. Drag to steer, then lift your finger to coast. Swipe up with two fingers to reach **8×** or slide down to **hover**. As the wind dies down, listen to the ambient score and look around for your next opening.
@@ -55,7 +57,7 @@ https://github.com/user-attachments/assets/ee70e353-d625-4c1d-9efd-306a5ad62300
 ![A golden bloom marks the way through a passage in Geometric Labyrinth](docs/media/expedition.webp)
 
 <p align="center">
-  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.2/FractalDescent-0.5.2-arm64.apk"><strong>Download Fractal Descent for Android</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.2">Release notes and checksum</a>
+  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.6.0/FractalDescent-0.6.0-arm64.apk"><strong>Download Fractal Descent for Android</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.6.0">Release notes and checksum</a>
 </p>
 
 ## Flight guide
@@ -63,9 +65,9 @@ https://github.com/user-attachments/assets/ee70e353-d625-4c1d-9efd-306a5ad62300
 <details>
 <summary><strong>Install on Android</strong></summary>
 
-Download the [signed APK](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.2/FractalDescent-0.5.2-arm64.apk) on a 64-bit ARM device running Android 7.0 or later. Open the file and follow the Android installation prompts.
+Download the [signed APK](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.6.0/FractalDescent-0.6.0-arm64.apk) on a 64-bit ARM device running Android 7.0 or later. Open the file and follow the Android installation prompts.
 
-If you installed the signed 0.5.1 release, choose **Update** to keep your journal and settings. Arman Airapetov signed both releases with the same key. Android cannot install this APK over a debug build. Removing a debug build can erase its local data.
+If you installed 0.5.1 or 0.5.2 from GitHub Releases, choose **Update** to keep your journal and settings. Arman Airapetov signed all three releases with the same key. Android cannot install this APK over a debug build. Removing a debug build can erase its local data.
 
 </details>
 
@@ -107,7 +109,7 @@ Open **Settings** from the main menu or pause screen. Tap the scene above the pa
 
 - **Visual effects** offers **Calm** for matte surfaces, **Soft** for gentle lighting (the default), and **Living** for shifting colors and slow waves of light. Moving any of the nine sliders switches to **Custom**. Brightness and contrast are neutral at 50% and carry over when you switch presets.
 - **Audio** lets you mute the game or adjust Master (70%), Music (35%), World ambience (60%), and Flight sounds (50%). In a browser, audio starts with your first interaction. The two-minute track plays continuously between chambers. Wind fades when you hover. Pausing lowers the music and ambience.
-- **Graphics quality** is available in the main menu and on the pause screen. **Performance** targets 60 FPS. **Ultra** renders finer detail and targets 30 FPS.
+- **Graphics quality** is available in the main menu and on the pause screen. **Performance** and **Ultra** both target 60 FPS in free flight. Ultra spends more steps on long rays and resolves finer edges. Distant walls keep their color in both profiles, with no fog or distance fade.
 
 The game saves visual style, quality, and effects separately on your device.
 
@@ -153,22 +155,28 @@ python3 -m http.server 8264 --bind 127.0.0.1 --directory output/web
 The [design notes](docs/design.md) cover geometry and flight controls. The [verification report](docs/verification.md) includes phone and browser measurements, scale transition tests, and known limitations. Both documents are in Russian.
 
 ```sh
+scripts/build.sh benchmark            # Build an isolated 15-minute Android flight test in .tools/
 scripts/test.sh                       # Simulate flights with isolated save data
 scripts/continuity.sh                 # Compare 252 pairs of frames across scale changes
 scripts/background.sh                 # Check distant silhouettes and visible walls against flight geometry
+scripts/openings.sh                   # Check for untraced gaps over 45 seconds per world
+scripts/visibility.sh                 # Check all three worlds against 0.5.2 and a 512-step reference at 8×
 scripts/brightness.sh                 # Compare version 0.4 with Soft along identical rays
 python3 tests/audio.py                # Check loop boundaries and audio peaks
 node tests/browser.cjs                # Test the offline and hosted builds
 FLIGHT_SPEEDS=1 node tests/browser.cjs # Test three worlds, five speeds, and two graphics profiles
+FLIGHT_SPEEDS=1 FLIGHT_WINDOWS=4 node tests/browser.cjs # Hold 8× for four samples in each profile
 ```
 
-The rendering tests require a GPU and a display. Brightness and audio analysis use Python 3 and NumPy. Audio analysis also needs FFmpeg. Browser tests use Playwright and Chromium with the local server running on port 8264.
+The rendering tests require a GPU and a display. Visibility, brightness and audio analysis use Python 3 and NumPy. Audio analysis also needs FFmpeg. Browser tests use Playwright and Chromium with the local server running on port 8264.
 
 ### Recordings and screenshots
 
 Video capture requires FFmpeg and a GPU. Allow about 6 GB of free space for a full capture. The still-image archive also requires `zip`.
 
 ```sh
+scripts/horizon.sh --styles  # Record the three materials side by side as well
+scripts/horizon.sh           # Render the same 8× route in 0.5.2 and 0.6.0 with game audio
 scripts/comfort.sh           # Record the flight demo with audio and the lighting comparison
 scripts/comfort.sh demo      # Record only the flight demo
 scripts/comfort.sh effects   # Compare Calm, Soft, and Living
@@ -178,6 +186,8 @@ scripts/comparison.sh movie  # Record only the style comparison
 scripts/descent.sh deep      # Record DeepDive without historical Git tags
 scripts/descent.sh           # Compare versions 0.3 and 0.4 and record DeepDive
 ```
+
+The visibility test and the 8× recording use the Git tag `v0.5.2`. If you have a separate copy of that version, run `scripts/visibility.sh /path/to/0.5.2/flight/reef.gdshader` or `scripts/horizon.sh /path/to/0.5.2/flight`.
 
 The historical comparison in `scripts/descent.sh` needs the local tags `concept-03` and `concept-04`. The brightness test needs `concept-04`. These tags are absent from the public repository.
 

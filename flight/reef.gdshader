@@ -3,7 +3,7 @@ render_mode unshaded, depth_draw_never, fog_disabled, cull_disabled;
 
 #include "res://effects.gdshaderinc"
 
-// Rays, their footprints and the atmosphere use units of camera clearance.
+// Rays, their footprints and light probes use units of camera clearance.
 // Only the periodic carving function uses the underlying fractal cell units.
 uniform vec3 eye;
 uniform mat3 frame;
@@ -25,9 +25,14 @@ uniform bool ultra;
 uniform int depth;
 uniform vec4 plane;
 uniform vec4 support;
+uniform vec4 plane_room;
+uniform vec4 support_room;
+uniform ivec2 room_motif;
 uniform float coarse;
 uniform vec3 shift;
 uniform float clearance;
+uniform float view_scale = 1.;
+uniform float light_quality = 1.;
 uniform float drift;
 uniform float pixel;
 uniform vec3 sky;
@@ -70,15 +75,27 @@ float cut(vec3 p, int variant){
  return max(w-mid,rim);
 }
 
+// A tangent is accurate near the eye but creates an infinite opening if
+// extended across the entire room. Bound it with its original periodic cut.
+float bounded_plane(vec4 tangent,vec4 room,int variant,vec3 delta,float radius){
+ float d=tangent.w+dot(delta,tangent.xyz);
+ if(room.w>0. && d>0. && d+radius>.002*room.w){
+  float inside=cut(room.xyz+delta/room.w,variant)*room.w;
+  d=min(d,max(0.,max(inside,.002*room.w-radius)));
+ }
+ return d;
+}
+
 float field(vec3 ray, float footprint) {
  vec3 delta=ray*clearance;
- float d=plane.w+dot(delta,plane.xyz);
- float reach=(length(ray)+6.*footprint)*clearance+.0001;
+ float radius=length(ray)*clearance;
+ float d=bounded_plane(plane,plane_room,room_motif.x,delta,radius);
+ float reach=radius+6.*footprint*clearance+.0001;
  // Keep exact ancestor silhouettes across zooms. Only the outermost
  // cell blends into its tangent, well beyond the scale of distant arches.
  if(depth>=6 && reach>=far_skip.z){
   d=max(d,cut(sixth+delta/729.,motif)*729.);
-  d=mix(support.w+dot(delta,support.xyz),d,coarse);
+  if(coarse<1.)d=mix(bounded_plane(support,support_room,room_motif.y,delta,radius),d,coarse);
  }
  if(depth>=5 && reach>=far_skip.y) d=max(d,cut(fifth+delta/243.,(motif+1)%3)*243.);
  if(depth>=4 && reach>=far_skip.x) d=max(d,cut(fourth+delta/81.,(motif+2)%3)*81.);
@@ -87,25 +104,15 @@ float field(vec3 ray, float footprint) {
  if(depth>=1 && reach>=skip_radius.x) d=max(d,cut(outer+delta/3.,(motif+2)%3)*3.);
  vec3 p=eye+delta;
  float amp=1.;
- // Keep architectural openings identical to Dive.field() at all distances.
- // cut() never exceeds one, so smaller cells cannot change a ray hit once
- // their amplitude is below the tracing tolerance. Only Organic Abyss uses
- // distance-dependent relief for its pores.
- float range=max(length(delta),.0001);
- float limit=family==1 ? max(clearance*(ultra ? .0005 : .001),range*(ultra ? .0038 : .0055))
-                       : clearance*footprint;
+ // Maxima of the three cuts are .51, .896 and width+.037+.19.
+ // A smaller octave cannot alter an accepted hit or a longer safe step.
+ // Use the actual pores of Organic Abyss even at a distance.
+ float bound=family==1 ? .896 : (family==0 ? .51 : width+.227);
+ float limit=clearance*footprint;
  int variant=motif;
  for(int i=0;i<10;i++){
-  if(d>=amp || amp<=limit || (family==1 && !ultra && i>=8))break;
-  float child=amp*cut(p,variant);
-  if(family==1){
-   child-=amp*(1.-smoothstep(limit,limit*2.6,amp));
-   if(i>0 || depth>0){
-    float relief=mix(.46,2.3,smoothstep(.036*range,.132*range,amp));
-    child=min(child,max(d,-1.25*amp)+relief*amp);
-   }
-  }
-  d=max(d,child);
+  if(amp*bound<=max(d,limit))break;
+  d=max(d,amp*cut(p,variant));
   amp*=.33333333;
   variant=variant==2 ? 0 : variant+1;
   p=p*3.+shift;
@@ -202,7 +209,9 @@ vec3 monolith(Surface rock) {
  vec3 g=rock.grain;
  float seam=abs(g.x+.44*g.y+.14*rock.fleck.x);
  float gold=(1.-smoothstep(.01,.118,seam))*smoothstep(-.15,.58,g.z)*rock.detail;
- float glass=smoothstep(.22,.64,g.y-.27*g.z);
+ // Integrate the obsidian mask over unresolved facets. Narrow glass
+ // highlights otherwise alternate between black and white in motion.
+ float glass=smoothstep(.17,.74,g.y-.27*g.z)*(.32+.68*rock.detail);
  vec3 stone=mix(body*.94,lit,.31+.22*g.x);
  float value=dot(stone,vec3(.29,.57,.14));
  stone=mix(stone,vec3(value),.42);
@@ -213,23 +222,31 @@ vec3 monolith(Surface rock) {
  float sun=max(dot(n,key),0.);
  float glint=max(dot(reflect(rock.view,n),key),0.);
  float shine=mix(pow(glint,11.)*.24,pow(glint,47.)*1.8,max(glass,gold));
- float contact=rock.occlusion*rock.occlusion;
+ float contact=rock.occlusion*(.55+.45*rock.occlusion);
  vec3 warm=mix(vec3(1.,.94,.82),ember,.29);
- vec3 col=sky*.24+mineral*(.085+.38*contact);
- col+=warm*(mineral*(.68*sun+1.44*rock.reach)+shine*effects.y*rock.detail)*contact;
+ vec3 col=sky*.18+mineral*(.19+.36*contact);
+ col+=warm*(mineral*(.51*sun+.94*rock.reach)+shine*effects.y*rock.detail)*contact;
  col+=warm*(.94*gold*effects.x+.35*glass*rock.rim*rock.rim*effects.y)*(.11+.89*rock.reach);
  col+=lit*.085*rock.rim*contact;
  return col;
 }
 
-// Two periodic masks normal to the sun (-2,3,1). Integrate their waves
-// over the visible segment of the ray. This keeps shafts fixed in the rock.
-float shafts(vec3 start, vec3 delta) {
- vec2 slope=PI*vec2(delta.x+2.*delta.z,delta.x+delta.y-delta.z);
- vec2 origin=PI*vec2(start.x+2.*start.z,start.x+start.y-start.z);
- vec2 middle=origin+.5*slope+phase+effects.z*sin(drift*.19);
- vec2 waves=cos(middle)/(1.+.06*slope*slope);
- return pow(.5+dot(waves,vec2(.31,.19)),4.);
+// Pick wavelengths from the actual parent cells. As the local units
+// change by three, the same physical octave moves one slot in this stack.
+vec3 broad_grain(vec3 delta,float footprint){
+ // During the handoff octave -1 is the next coordinate system's
+ // octave 0. Avoid clamping both representations to different cells.
+ float lod=clamp(log(footprint*44.)*.91023923,coarse-1.,float(depth));
+ vec3 a=eye+delta;
+ vec3 b=outer+delta/3.;
+ if(lod<0.){b=a; a=a*3.+shift;}
+ if(lod>=1.){a=b; b=grand+delta/9.;}
+ if(lod>=2.){a=b; b=great+delta/27.;}
+ if(lod>=3.){a=b; b=fourth+delta/81.;}
+ if(lod>=4.){a=b; b=fifth+delta/243.;}
+ if(lod>=5.){a=b; b=sixth+delta/729.;}
+ if(lod>=6.)a=b;
+ return mix(strata(a),strata(b),smoothstep(0.,1.,fract(lod)));
 }
 
 void fragment(){
@@ -239,8 +256,13 @@ void fragment(){
  float trace=0.;
  float eps=.001;
  bool hit=false;
- float far_limit=ultra ? 84. : 60.;
- float budget=ultra ? 96. : 64.;
+ // No moving far plane. Trace through the opening to its enclosing cell.
+ float tolerance=ultra ? .0014 : .0023;
+ float budget=ultra ? 224. : 160.;
+ float extra=0.;
+ float lower=0.;
+ float upper=0.;
+ float lighting=1.;
  vec3 n=vec3(0.);
  float occ=0.;
  float reach=0.;
@@ -248,14 +270,15 @@ void fragment(){
  // Keep a single field() call site. Inlining this large distance function
  // seven times stalls Adreno even when the render target is small.
  // -1 marches the ray, 0..3 sample a tetrahedral normal, 4..5 measure
- // occlusion and sunlight. Only marching spends the 64/96 step budget.
+ // occlusion and sunlight. Most rays finish in the conservative pass.
+ // Reserve a second search for grazing rays across very large chambers.
  int probe=-1;
  vec2 s=vec2(1.,-1.);
- for(int j=0;j<96+6;j++){
+ for(int j=0;j<224+304+6;j++){
   vec3 p=rd*t;
   vec3 axis=probe==0 ? s.xyy : (probe==1 ? s.yyx : (probe==2 ? s.yxy : s.xxx));
   if(probe<0){
-   eps=max(ultra ? .00052 : .001,t*(ultra ? .0014 : .0023));
+   eps=t*tolerance;
   }else if(probe<4){
    p+=axis*(eps*1.65);
   }else if(probe==4){
@@ -265,20 +288,59 @@ void fragment(){
   }
   float d=field(p,eps);
   if(probe<0){
+   // Only accept an extended step when the two empty spheres overlap.
+   // Otherwise retry at the conservative point, even if the trial hit rock.
+   if(extra>0. && d<=extra+eps){
+    t-=extra;
+    extra=0.;
+    trace+=1.;
+    continue;
+   }
+   // Once a long-range sample brackets the wall, refine its near
+   // boundary. Only a measured hit can supply the normal and material.
+   if(lower>0. && (upper>0. || d<eps)){
+    if(d<eps)upper=t;
+    else lower=t;
+    if(upper-lower>eps*.25){
+     t=(lower+upper)*.5;
+     continue;
+    }
+    if(d>=eps){
+     t=upper;
+     continue;
+    }
+   }
    if(d<eps){
     hit=true;
     // Resolution affects shading only, never the silhouette or hit test.
     eps=max(eps,t*pixel);
-    radius=clamp(t*.12,.11,1.35);
+    radius=min(t*.12,1.35*view_scale);
+    // Smoothly hand off to diffuse skylight on remote, subpixel features.
+    float span=t/view_scale;
+    lighting=1.-smoothstep(6.,18.,span/mix(.5,1.,light_quality));
     probe=0;
    }else{
-    t+=d*.977;
+    float safe=t+d*.977;
     trace+=1.;
-    if(t>far_limit || trace>=budget)break;
+    if(trace>=budget){
+     // On almost parallel walls the signed gap can grow by less than
+     // a percent per step. Search in log distance until the ray enters
+     // the next real wall, keeping the last known empty point.
+     lower=safe;
+     t=max(safe,t*(1.+min(.14,.025+.003*(trace-budget))));
+     extra=0.;
+     continue;
+    }
+    // Don't speculate near a hit. A failed trial must stay in budget.
+    extra=max(0.,d*.44-4.*eps);
+    t=safe+extra;
    }
   }else if(probe<4){
    n+=axis*d;
-   if(probe==3)n=normalize(n+vec3(1.e-7));
+   if(probe==3){
+    n=normalize(n+vec3(1.e-7));
+    if(lighting<=0.)break;
+   }
    probe++;
   }else if(probe==4){
    occ=clamp(d/radius,0.,1.);
@@ -288,44 +350,38 @@ void fragment(){
    break;
   }
  }
- float sun=max(0.,dot(rd,key));
- float back=max(0.,dot(rd,normalize(vec3(.62,-.36,-.64))));
- vec3 haze=sky*(.72+.36*rd.y)+lit*(.039+.37*pow(sun,6.))+ember*pow(sun,20.)*(.18+.5*effects.x);
- haze+=mix(lit,ember,.27)*.19*pow(back,5.);
- if(visual_style==1) haze+=mix(lit,ember,.38)*(.10+.08*rd.y);
- if(visual_style==2) haze=mix(haze,vec3(.66,.64,.62),.23+.17*rd.y);
- // Backlight the far rock with cooler, diffuse light. The near facets keep
- // their contrast while the vanishing point remains visible through a shaft.
- haze+=mix(sky,lit,.47)*(.085+.10*max(0.,-rd.y));
- vec3 col=haze;
- if(hit){
+ vec3 col;
+ if(!hit){
+  // Only open rays see the sky. Surface colors never blend into it.
+  float sun=max(0.,dot(rd,key));
+  col=sky*(.65+.28*rd.y)+lit*.19*pow(sun,8.)+ember*.41*pow(sun,28.);
+ }else{
   vec3 p=rd*t;
   Surface rock;
   rock.normal=n;
   rock.view=rd;
   rock.rim=1.-clamp(dot(n,-rd),0.,1.);
-  rock.reach=reach;
-  rock.occlusion=mix(.17,1.,occ)*mix(1.,.42,smoothstep(8.,budget,trace));
+  // Trace length depends on angle and step scheduling. Lighting should
+  // depend on the surface itself, including on grazing rays.
+  rock.reach=mix(.11+.68*max(dot(n,key),0.),reach,lighting);
+  rock.occlusion=mix(.63+.22*n.y,mix(.17,1.,occ),lighting);
   mineral_layers(eye+p*clearance,eps*clearance,rock);
-  float near_detail=1.-smoothstep(2.,14.,t);
+  float near_detail=1.-smoothstep(3.,20.,t/view_scale);
   rock.detail*=near_detail;
   rock.fleck*=near_detail;
   // Retain the broad palette as subpixel veins and mirror lobes fade out.
-  rock.grain*=(.36+.64*near_detail)*(.78+.22*effects.w);
+  float footprint=eps*clearance;
+  float broad=smoothstep(.006,.035,footprint*mix(3.,1.,coarse));
+  if(broad>0.)rock.grain=mix(rock.grain,broad_grain(p*clearance,footprint)*.71,broad);
+  rock.grain*=.78+.22*effects.w;
   rock.detail*=.42+.58*effects.w;
   if(visual_style==0) col=lumina(rock);
   else if(visual_style==1) col=iridescence(rock);
   else col=monolith(rock);
-  float fog=1.-exp(-t*(visual_style==2 ? .041 : .027));
-  fog=mix(fog,1.,smoothstep(far_limit*.5,far_limit,t));
-  vec3 scatter=mix(lit,sky,.4)*(.14+.1*back);
-  col=mix(col,haze,fog)+scatter*(fog*(1.-fog)*3.);
-  col=mix(col,haze,smoothstep(budget*.74,budget,trace));
- }
- if(visual_style==2) {
-  vec3 segment=rd*(min(t,far_limit)*clearance);
-  float rays=mix(shafts(eye*3.+shift,3.*segment),shafts(eye,segment),coarse);
-  col+=mix(ember,vec3(1.),.57)*rays*(1.-exp(-.24*t))*(.55+.57*sun)*(.16+.84*effects.x);
+  // A cool opposing key separates back-facing facets from the sunlit
+  // edges. Both lights stay anchored to the world throughout the flight.
+  float back=max(0.,dot(n,vec3(.62017,-.35852,-.69748)));
+  col+=mix(body,lit,.64)*(.08+.13*rock.rim)*back*rock.occlusion;
  }
  float vignette=clamp(1.-.19*dot(xy,xy),.59,1.);
  col*=exposure*vignette;

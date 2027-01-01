@@ -17,13 +17,13 @@
 </p>
 
 <p align="center">
-  &nbsp;<a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.2/FractalDescent-0.5.2-arm64.apk"><img src="docs/media/download-ru.svg" width="264" alt="Скачать Fractal Descent для Android"></a>&nbsp;
+  &nbsp;<a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.6.0/FractalDescent-0.6.0-arm64.apk"><img src="docs/media/download-ru.svg" width="264" alt="Скачать Fractal Descent для Android"></a>&nbsp;
   &nbsp;<a href="#трейлер"><img src="docs/media/trailer-ru.svg" width="264" alt="Смотреть трейлер игры, 21 секунда"></a>&nbsp;
 </p>
 
 <p align="center">
   <strong>Бесплатно</strong> · Офлайн · Без рекламы<br>
-  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.2">v0.5.2</a> · Android 7.0+ · ARM64 · 28,6 МиБ
+  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.6.0">v0.6.0</a> · Android 7.0+ · ARM64 · 28,6 МиБ
 </p>
 
 ## С какого мира начать?
@@ -46,6 +46,8 @@
 
 https://github.com/user-attachments/assets/ee70e353-d625-4c1d-9efd-306a5ad62300
 
+**Новое в 0.6.0** · [Сравнить полёт на 8× с версией 0.5.2](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.6.0/FractalDescent-0.6.0-Comparison.mp4) · [Посмотреть три материала на одном маршруте](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.6.0/FractalDescent-0.6.0-Styles.mp4)
+
 ## Два способа исследовать фрактал
 
 В **Free flight** нет таймера и заданий. Ведите пальцем, чтобы повернуть, и отпустите, чтобы лететь по выбранному курсу. Проведите двумя пальцами вверх для разгона до **8×** или вниз, чтобы **зависнуть**. Ветер стихнет. Под звуки эмбиента можно осмотреться и выбрать новый маршрут.
@@ -55,7 +57,7 @@ https://github.com/user-attachments/assets/ee70e353-d625-4c1d-9efd-306a5ad62300
 ![Золотой цветок в глубине фиолетового тоннеля Geometric Labyrinth](docs/media/expedition.webp)
 
 <p align="center">
-  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.2/FractalDescent-0.5.2-arm64.apk"><strong>Скачать Fractal Descent для Android</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.5.2">Что нового и контрольная сумма</a>
+  <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.6.0/FractalDescent-0.6.0-arm64.apk"><strong>Скачать Fractal Descent для Android</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ArmanAirapetov/FractalDescent/releases/tag/v0.6.0">Что нового и контрольная сумма</a>
 </p>
 
 ## Как играть
@@ -63,9 +65,9 @@ https://github.com/user-attachments/assets/ee70e353-d625-4c1d-9efd-306a5ad62300
 <details>
 <summary><strong>Установка на Android</strong></summary>
 
-Скачайте [подписанный APK](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.5.2/FractalDescent-0.5.2-arm64.apk) на устройство с 64-битным процессором ARM и Android 7.0 или новее. Откройте файл и следуйте подсказкам Android.
+Скачайте [подписанный APK](https://github.com/ArmanAirapetov/FractalDescent/releases/download/v0.6.0/FractalDescent-0.6.0-arm64.apk) на устройство с 64-битным процессором ARM и Android 7.0 или новее. Откройте файл и следуйте подсказкам Android.
 
-Если у вас установлена версия 0.5.1 из GitHub Releases, нажмите **Обновить**, чтобы сохранить журнал и настройки. Arman Airapetov подписал обе версии одним ключом. Поверх отладочной сборки этот APK установить не получится. При удалении отладочной версии можно потерять журнал и настройки.
+Если у вас установлена версия 0.5.1 или 0.5.2 из GitHub Releases, нажмите **Обновить**, чтобы сохранить журнал и настройки. Arman Airapetov подписал все три версии одним ключом. Поверх отладочной сборки этот APK установить не получится. При удалении отладочной версии можно потерять журнал и настройки.
 
 </details>
 
@@ -109,7 +111,7 @@ https://github.com/user-attachments/assets/ee70e353-d625-4c1d-9efd-306a5ad62300
 
 В разделе **Audio** можно отключить звук целиком или настроить общую громкость (70%), музыку (35%), атмосферу мира (60%) и полёт (50%). В браузере звук запускается при первом нажатии. Двухминутная композиция звучит непрерывно при переходе между залами. При зависании ветер стихает. На паузе остаются приглушённые музыка и фон.
 
-В **Graphics quality** выберите Performance для плавного движения с целью 60 FPS или Ultra для более детального рельефа с целью 30 FPS. Переключатель доступен в меню и на паузе.
+В меню и на паузе можно выбрать профиль **Graphics quality**. В сборке 0.6.0 оба профиля свободного полёта нацелены на 60 FPS. Ultra тратит больше шагов на дальние лучи и различает тонкие кромки. В обоих профилях дальние стены сохраняют цвет без дымки.
 
 </details>
 
@@ -141,13 +143,19 @@ scripts/deploy.sh                # Установка и запуск с сох�
 Подробности о геометрии, управлении и тестах собраны в [описании игры](docs/design.md). [Измерения на телефоне и в браузере](docs/verification.md) включают ограничения и результаты проверки масштабирования.
 
 ```sh
+scripts/build.sh benchmark       # Отдельный тестовый APK на 15 минут в .tools/
 scripts/test.sh                  # Тесты с отдельным временным каталогом сохранений
 scripts/continuity.sh            # 252 пары на границах масштаба, нужен GPU и экран
 scripts/background.sh            # Дальний план и сверка видимых стен с расчётом полёта
+scripts/openings.sh              # Поиск чёрных разрывов на 45-секундных маршрутах
+scripts/visibility.sh            # Переходы на 8× в 0.5.2 и 0.6.0, эталон на 512 шагов
+scripts/horizon.sh               # Два синхронных пролёта на 8× со звуком игры
+scripts/horizon.sh --styles      # Дополнительно записать сравнение трёх материалов
 scripts/brightness.sh            # 0.4 и Soft на одинаковых лучах, Python 3 и NumPy
 python3 tests/audio.py           # Петли, пики и швы, FFmpeg и NumPy
 node tests/browser.cjs           # Chromium, Playwright и сервер на порту 8264
 FLIGHT_SPEEDS=1 node tests/browser.cjs  # Три мира, пять скоростей и два профиля
+FLIGHT_SPEEDS=1 FLIGHT_WINDOWS=4 node tests/browser.cjs # Четыре замера на 8× в каждом профиле
 scripts/comfort.sh               # Descent05 и LightingComparison, около 6 ГБ
 scripts/descent.sh               # Сравнение 0.3 с 0.4 и ролик DeepDive
 scripts/comparison.sh            # Видео и девять PNG, нужны FFmpeg, zip и около 6 ГБ места
@@ -155,6 +163,8 @@ scripts/comparison.sh stills     # Только девять PNG и архив
 scripts/comparison.sh movie      # Только видео
 adb -d logcat -s godot           # Диагностика подключённого устройства
 ```
+
+Для сравнения на 8× нужен тег `v0.5.2` или отдельная копия той версии. Во втором случае используйте `scripts/visibility.sh /путь/к/0.5.2/flight/reef.gdshader` и `scripts/horizon.sh /путь/к/0.5.2/flight`. Для измерений нужны Python 3 и NumPy.
 
 Для роликов 0.5 по отдельности используйте `scripts/comfort.sh demo` и `scripts/comfort.sh effects`. Для записи погружения без истории Git запустите `scripts/descent.sh deep`. Для роликов нужны FFmpeg и доступный графический ускоритель.
 

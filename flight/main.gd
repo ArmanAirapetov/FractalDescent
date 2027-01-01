@@ -73,7 +73,13 @@ var last_perf = 0
 var samples: Array[float] = []
 var misses = 0
 var last_stamp = 0
-var fps30 = false
+var quality_ceiling = 1.
+var light_target = 1.
+var frame_debt = 0.
+var stable_windows = 0
+var sample_start = 0
+var window_start = 0
+var resize_cooldown = 0
 var diving = true
 var dive = preload("res://dive.gd").new()
 var field_quad: MeshInstance3D
@@ -183,21 +189,35 @@ func setup_dive(k: int):
 func configure_graphics():
 	quality = 1. if dive.ultra else .82
 	if OS.has_feature("android"):
-		quality = [.37, .32, .41][map_id] if dive.ultra else [.27, .24, .30][map_id]
+		# Work in pixels so switching to the panel's native resolution does
+		# not increase the cost of every ray. The pilot and HUD stay separate.
+		var pixels = get_window().size
+		var budget = [173000., 126000., 228000.] if dive.ultra else [163000., 120000., 206000.]
+		quality = clampf(sqrt(budget[map_id] / maxf(1., pixels.x * pixels.y)), .18, .65)
 	elif OS.has_feature("web"):
 		var pixels = get_window().size
 		# The spherical cuts in Organic Abyss have the highest cost per ray.
 		# Leave room for the audio worklet even before the first FPS sample.
-		var budget = [109000., 89000., 128000.][map_id] if dive.ultra else [52000., 44000., 61000.][map_id]
+		var budget = [72000., 55000., 83000.][map_id] if dive.ultra else [52000., 44000., 61000.][map_id]
 		var cap = .78 if dive.ultra else .54
 		quality = clampf(sqrt(budget / maxf(1., pixels.x * pixels.y)), .22, cap)
+	quality_ceiling = quality
+	dive.light_quality = 1.
+	light_target = 1.
+	stable_windows = 0
+	resize_cooldown = 0
 	apply_quality()
+	reset_timing()
+	Engine.max_fps = 60
+
+
+func reset_timing():
 	samples.clear()
-	misses = 0
+	sample_start = 0
 	last_stamp = 0
+	frame_debt = 0.
 	last_perf = Time.get_ticks_msec()
-	fps30 = dive.ultra
-	Engine.max_fps = 30 if dive.ultra else 60
+	window_start = last_perf
 
 
 func resize_web():
@@ -251,9 +271,8 @@ func expedition():
 	field_quad.material_override = sky_mat
 	quality = default_quality
 	apply_quality()
-	samples.clear()
+	reset_timing()
 	misses = 0
-	fps30 = false
 	Engine.max_fps = 60
 
 
@@ -285,8 +304,7 @@ func select_style(index: int):
 		dive.visual_style = index
 		light_flyer()
 		# Keep performance windows specific to one material.
-		samples.clear()
-		last_perf = Time.get_ticks_msec()
+		reset_timing()
 		dive.prefs.save(dive)
 		print("VISUAL ", dive.STYLES[index])
 	ui.queue_redraw()
@@ -645,8 +663,7 @@ func menu(action: String):
 				launch = 0.
 				cruise_speed = 1.
 				speed_timer = 0.
-				samples.clear()
-				last_perf = Time.get_ticks_msec()
+				reset_timing()
 				hidden_hud = 0.
 				run_time = 0.
 				flip = 1.
@@ -667,6 +684,7 @@ func menu(action: String):
 				mode = "compare"
 				compare_controls = true
 		"resume":
+			reset_timing()
 			mode = "flight"
 		"home":
 			mode = "home"
@@ -845,6 +863,46 @@ func update_view(dt: float):
 		room.project_view(local_scale)
 
 
+# Distribute irregular display intervals over a few simulation frames. Keep
+# the time balance instead of snapping the motion to an assumed frame rate.
+func motion_interval(dt: float) -> float:
+	if dt <= 0.:
+		return 0.
+	var nominal = 1. / 60.
+	var error = frame_debt + dt - nominal
+	frame_debt = clampf(.72 * error, -.5 * nominal, 2. * nominal)
+	return nominal + error - frame_debt
+
+
+func adapt_quality(mean_ms: float, p95_ms: float):
+	# Reject isolated outliers and leave room between the two thresholds.
+	# Try cheaper remote lighting first. Avoid reallocating a render target
+	# every frame, especially on devices that are close to their limit.
+	resize_cooldown = maxi(0, resize_cooldown - 1)
+	if mean_ms > 17.6 or p95_ms > 23.:
+		stable_windows = 0
+		if light_target > 0.:
+			light_target = 0.
+		elif resize_cooldown == 0:
+			var floor_scale = minf(quality_ceiling, .17 if OS.has_feature("android") else .22)
+			var next = maxf(floor_scale, quality * clampf(sqrt(16. / mean_ms), .88, .94))
+			if next < quality:
+				quality = next
+				apply_quality()
+				resize_cooldown = 1
+	elif mean_ms < 17. and p95_ms <= 20.:
+		stable_windows += 1
+		if stable_windows >= 14:
+			stable_windows = 0
+			if quality < quality_ceiling:
+				quality = minf(quality_ceiling, quality * 1.04)
+				apply_quality()
+			else:
+				light_target = 1.
+	else:
+		stable_windows = 0
+
+
 func perf():
 	var now = Time.get_ticks_msec()
 	if mode != "flight":
@@ -853,8 +911,17 @@ func perf():
 	if last_stamp:
 		samples.append(float(now - last_stamp))
 	last_stamp = now
+	if diving and now - window_start >= 730 and samples.size() - sample_start >= 10:
+		var window = samples.slice(sample_start)
+		window.sort()
+		var mean_ms = window.reduce(func(a, b): return a + b) / window.size()
+		adapt_quality(mean_ms, window[int(window.size() * .95)])
+		sample_start = samples.size()
+		window_start = now
 	if now - last_perf < 3000:
 		return
+	sample_start = 0
+	window_start = now
 	last_perf = now
 	if samples.size() < 12:
 		samples.clear()
@@ -887,30 +954,24 @@ func perf():
 		int(OS.get_static_memory_usage() / 1048576.)
 	)
 	samples.clear()
-	if diving and dive.ultra:
-		if fps < 29 and quality > .28:
-			quality = maxf(.28, quality - .035)
-			apply_quality()
-		return
-	if diving and (OS.has_feature("android") or OS.has_feature("web")) and fps >= 51 and fps < 57 and quality > .23:
-		quality = maxf(.22, quality - .03)
-		apply_quality()
-	elif fps < 51 and not fps30:
-		var floor_quality = .22 if diving else .52
-		if quality > floor_quality + .01:
-			quality = maxf(floor_quality, quality - (.05 if diving else .09))
-			get_viewport().scaling_3d_scale = quality
-		else:
-			misses += 1
-			if misses >= 2:
-				fps30 = true
-				Engine.max_fps = 30
-	elif fps >= 58:
-		misses = 0
+	if not diving:
+		if fps < 51:
+			if quality > .53:
+				quality = maxf(.52, quality - .09)
+				apply_quality()
+			else:
+				misses += 1
+				if misses >= 2:
+					Engine.max_fps = 30
+		elif fps >= 58:
+			misses = 0
 
 
 func _process(delta):
 	var dt = minf(delta, .075)
+	if diving and mode == "flight":
+		dive.light_quality = move_toward(dive.light_quality, light_target, dt * 3.)
+		dt = motion_interval(dt)
 	if not diving and mode == "flight" and Engine.get_process_frames() % 3 == 0:
 		if not spawn_list.is_empty():
 			spawn_branch(spawn_list.pop_front())

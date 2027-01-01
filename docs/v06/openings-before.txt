@@ -1,0 +1,6 @@
+OPENINGS world=0 profile=0 frames=225 mean_pct=1.4666 max_pct=23.883
+OPENINGS world=0 profile=1 frames=225 mean_pct=1.4595 max_pct=23.904
+OPENINGS world=1 profile=0 frames=225 mean_pct=7.9213 max_pct=100.0
+OPENINGS world=1 profile=1 frames=225 mean_pct=8.1471 max_pct=100.0
+OPENINGS world=2 profile=0 frames=225 mean_pct=5.8128 max_pct=71.959
+OPENINGS world=2 profile=1 frames=225 mean_pct=5.8193 max_pct=71.987

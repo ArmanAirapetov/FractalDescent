@@ -1,0 +1,26 @@
+BUILD file:
+Before gesture RMS 0.000000
+Menu RMS 0.029196
+Muted RMS 0.000000
+FLIGHT seed=274532248 style=0 suit=0
+PERF t=3.0 fps=60.0 p95=19.0 max=22.0 scale=0.37089909350946 visual=Lumina profile=Performance cruise=1.0 zoom=0 objects=1549.0 memMB=0
+Flight RMS 0.030000
+PERF t=6.0 fps=60.0 p95=19.0 max=22.0 scale=0.37089909350946 visual=Lumina profile=Performance cruise=0.0 zoom=0 objects=1553.0 memMB=0
+QUALITY Ultra
+PERF t=10.6 fps=56.0 p95=24.0 max=28.0 scale=0.40505680093645 visual=Lumina profile=Ultra cruise=1.0 zoom=0 objects=1568.0 memMB=0
+PERF t=13.6 fps=58.0 p95=22.0 max=53.0 scale=0.37618715533097 visual=Lumina profile=Ultra cruise=1.0 zoom=1 objects=1568.0 memMB=0
+Restored RMS 0.033653
+Frozen preview and audio passed. Browser errors 0
+BUILD http:
+Before gesture RMS 0.000000
+Menu RMS 0.030138
+Muted RMS 0.000000
+FLIGHT seed=1254184147 style=0 suit=0
+PERF t=3.0 fps=60.0 p95=19.0 max=21.0 scale=0.37089909350946 visual=Lumina profile=Performance cruise=1.0 zoom=0 objects=1549.0 memMB=0
+Flight RMS 0.031276
+PERF t=6.0 fps=60.0 p95=22.0 max=52.0 scale=0.37089909350946 visual=Lumina profile=Performance cruise=0.0 zoom=0 objects=1553.0 memMB=0
+QUALITY Ultra
+PERF t=10.6 fps=54.0 p95=27.0 max=36.0 scale=0.38406348681535 visual=Lumina profile=Ultra cruise=1.0 zoom=0 objects=1568.0 memMB=0
+PERF t=13.6 fps=60.0 p95=23.0 max=30.0 scale=0.35172954279526 visual=Lumina profile=Ultra cruise=1.0 zoom=1 objects=1568.0 memMB=0
+Restored RMS 0.028657
+Frozen preview and audio passed. Browser errors 0

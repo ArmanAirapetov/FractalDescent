@@ -18,6 +18,26 @@ export/android/debug_keystore = "$HOME/.android/debug.keystore"
 export/android/debug_keystore_user = "androiddebugkey"
 export/android/debug_keystore_pass = "android"
 CONFIG
+if [ "${1:-all}" = benchmark ]; then
+  # Isolate the automated flight, Android package, saves and signing key.
+  # The normal build must never contain the test driver.
+  temp=$(mktemp -d "$PWD/.tools/soak.XXXXXXXX")
+  trap 'rm -rf -- "$temp"' EXIT
+  cp -a flight "$temp/flight"
+  cp tests/soak.gd "$temp/flight/"
+  sed -i 's|res://main.gd|res://soak.gd|' "$temp/flight/main.tscn"
+  sed -i -e 's/com\.fractaldescent\.flight/com.fractaldescent.perf060/' \
+    -e 's/package\/signed=true/package\/signed=false/' \
+    -e 's/package\/name="Fractal Descent"/package\/name="Descent Test"/' \
+    "$temp/flight/export_presets.cfg"
+  grep -q '^package/unique_name="com.fractaldescent.perf060"$' "$temp/flight/export_presets.cfg"
+  godot --headless --path "$temp/flight" --import
+  godot --headless --path "$temp/flight" --export-release Android "$temp/test.apk"
+  sdk_tools=$(find "$ANDROID_SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+  "$sdk_tools/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey \
+    --ks-pass pass:android --v4-signing-enabled false --out .tools/FractalDescent-Benchmark.apk "$temp/test.apk"
+  exit 0
+fi
 godot --headless --path flight --import
 if [ "${1:-all}" != web ]; then
   godot --headless --path flight --export-debug Android "$PWD/output/FractalDescent.apk"

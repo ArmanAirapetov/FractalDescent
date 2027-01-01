@@ -51,6 +51,18 @@ async function verify(browser, url, speeds = false) {
   await page.goto(url);
   await loaded();
   if (speeds) {
+    // The first sample after switching profiles can still include a resize.
+    // At 8x allow additional complete measurement windows for steady flight.
+    const windows = Number(process.env.FLIGHT_WINDOWS || 1);
+    assert(Number.isSafeInteger(windows) && windows > 0);
+    async function sample(profile, speed) {
+      for (let i = 0; i < (speed === '8.0' ? windows : 1); i++) {
+        await page.waitForEvent('console', {
+          predicate: m => m.text().includes('profile=' + profile + ' cruise=' + speed),
+          timeout: 9000
+        });
+      }
+    }
     for (let world = 0; world < 3; world++) {
       await tap(201,795);
       for (const [keys, target] of [['---','0.25'], ['r','1.0'], ['====','2.0'], ['========','4.0'], ['='.repeat(16),'8.0']]) {
@@ -58,18 +70,12 @@ async function verify(browser, url, speeds = false) {
           await key(k);
           await wait(65);
         }
-        await page.waitForEvent('console', {
-          predicate: m => m.text().includes('profile=Performance cruise=' + target),
-          timeout: 9000
-        });
+        await sample('Performance', target);
       }
       await tap(363,60);
       await tap(310,300);
       await tap(205,373);
-      await page.waitForEvent('console', {
-        predicate: m => m.text().includes('profile=Ultra cruise=8.0'),
-        timeout: 9000
-      });
+      await sample('Ultra', '8.0');
       await tap(363,60);
       await tap(201,300);
       await tap(203,807);
